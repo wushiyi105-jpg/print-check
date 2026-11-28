@@ -2,6 +2,7 @@
 
 PRODUCT = {
   "name": "Print Check",
+  "scope": "local",
   "slug": "print-check",
   "pkg": "print_check",
   "cn": "印前检查",
