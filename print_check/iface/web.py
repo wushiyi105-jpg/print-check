@@ -7,15 +7,15 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from fastapi import FastAPI, Form, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
+from fastapi import FastAPI, File, Form, Request, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from print_check.adapters.db import init_db, store
 from print_check.adapters.model_api import OpenAICompatibleClient
+from print_check.app import service
 from print_check.app.assistant import generate_draft
-from print_check.app.service import execute
 from print_check.domain.reconcile import DomainError
 from print_check.iface.config import PRODUCT
 from print_check.iface.settings_store import SettingsError, SettingsStore
@@ -25,9 +25,12 @@ ROOT = Path(__file__).resolve().parents[2]
 SETTINGS_PATH = ROOT / "data" / "settings.json"
 SLUG = PRODUCT.get("slug") or PRODUCT.get("repo") or "print-check"
 KIND = PRODUCT.get("kind") or SLUG
+UPLOAD_DIR = ROOT / "data" / "uploads"
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 settings_store = SettingsStore(SETTINGS_PATH)
 TEMPLATES = Jinja2Templates(directory=str(ROOT / "templates"))
 TEMPLATES.env.globals["p"] = PRODUCT
+MAX_PDF = 25 * 1024 * 1024
 
 app = FastAPI(title=PRODUCT["name"])
 app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
@@ -62,51 +65,58 @@ def _save_draft(text: str) -> dict[str, Any]:
     return draft
 
 
-def values(request: Request) -> dict[str, str]:
-    return {name: request.query_params.get(name, "") for name in request.query_params}
-
-
 @app.get("/", response_class=HTMLResponse)
 def landing(request: Request):
-    sample = execute(PRODUCT["sample"])["result"]
+    sample = service.sample_result()
     return TEMPLATES.TemplateResponse(request, "landing.html", {"sample": sample})
 
 
 @app.get("/app", response_class=HTMLResponse)
 def workbench(request: Request):
+    vals = {f["name"]: str(f.get("default", "")) for f in PRODUCT["fields"] if f.get("type") != "file"}
     draft = None
-    vals = {}
     draft_id = request.query_params.get("draft")
     if draft_id:
         rec = store.get(draft_id)
         if rec and rec["kind"] == "assistant-draft":
             draft = rec
-            vals = rec["fields"]
+            vals.update(rec["fields"])
     return TEMPLATES.TemplateResponse(request, "index.html", {
         "values": vals, "records": store.list("print-check", 6), "draft": draft, "error": None,
     })
 
 
+async def _save_pdf(upload: UploadFile | None) -> tuple[Path, str]:
+    if upload is None or not getattr(upload, "filename", ""):
+        raise DomainError("请上传 PDF 文件")
+    name = Path(upload.filename or "file.pdf").name
+    if not name.lower().endswith(".pdf"):
+        raise DomainError("只接受 .pdf 文件")
+    raw = await upload.read()
+    if len(raw) > MAX_PDF:
+        raise DomainError("PDF 超过 25 MB 限制")
+    if raw[:4] != b"%PDF":
+        raise DomainError("文件头不是 PDF")
+    target = UPLOAD_DIR / f"{uuid4().hex[:12]}.pdf"
+    target.write_bytes(raw)
+    return target, name
+
+
 @app.post("/app/run")
-async def run_product(request: Request):
-    form = await request.form()
-    fields = {}
-    for item in PRODUCT["fields"]:
-        name = item["name"]
-        if item.get("type") == "file":
-            upload = form.get(name)
-            if upload and getattr(upload, "filename", ""):
-                fields[name] = {"filename": upload.filename, "size": 0}
-            else:
-                fields[name] = ""
-        else:
-            fields[name] = str(form.get(name, ""))
+async def run_product(request: Request,
+                      pdf: UploadFile | None = File(None, alias="pdf"),
+                      trim_w: str = Form("210"),
+                      trim_h: str = Form("297"),
+                      bleed: str = Form("3"),
+                      font_required: str = Form("")):
+    values = {"trim_w": trim_w, "trim_h": trim_h, "bleed": bleed, "font_required": font_required}
     try:
-        data = execute(fields)
+        path, name = await _save_pdf(pdf)
+        data = service.check(path, values, name)
         store.save("print-check", data["status"], data["fields"], data["result"], data["id"])
-    except DomainError as exc:
+    except (DomainError, service.PdfError) as exc:
         return TEMPLATES.TemplateResponse(request, "index.html", {
-            "values": fields, "records": store.list("print-check", 6), "draft": None, "error": str(exc),
+            "values": values, "records": store.list("print-check", 6), "draft": None, "error": str(exc),
         }, status_code=400)
     return RedirectResponse(f"/app/records/{data['id']}", status_code=303)
 
@@ -142,12 +152,33 @@ def export_csv(record_id: str):
                              headers={"Content-Disposition": f'attachment; filename="{record_id}.csv"'})
 
 
+@app.get("/app/records/{record_id}/source.pdf")
+def source_pdf(record_id: str):
+    rec = store.get(record_id)
+    if rec is None:
+        return PlainTextResponse("记录不存在", status_code=404)
+    path = Path(rec["fields"].get("pdf_path", ""))
+    if not path.is_file():
+        return PlainTextResponse("原始 PDF 已丢失", status_code=404)
+    return FileResponse(path, media_type="application/pdf", filename=rec["fields"].get("pdf_name", "source.pdf"))
+
+
+@app.get("/files/{path:path}")
+def serve_file(path: str):
+    base = (ROOT / "data").resolve()
+    target = (base / path).resolve()
+    if not str(target).startswith(str(base)) or not target.is_file():
+        return PlainTextResponse("文件不存在", status_code=404)
+    return FileResponse(target)
+
+
 @app.get("/app/records/{record_id}", response_class=HTMLResponse)
 def record_detail(request: Request, record_id: str):
     rec = store.get(record_id)
     if rec is None:
         return PlainTextResponse("记录不存在", status_code=404)
-    return TEMPLATES.TemplateResponse(request, "record.html", {"rec": rec})
+    template = "print_record.html" if rec["result"].get("meta") else "record.html"
+    return TEMPLATES.TemplateResponse(request, template, {"rec": rec})
 
 
 def _markdown(rec: dict[str, Any]) -> str:

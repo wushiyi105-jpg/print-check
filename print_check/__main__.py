@@ -5,10 +5,9 @@ import typer
 import uvicorn
 
 from print_check.adapters.db import init_db
-from print_check.app.service import execute
-from print_check.iface.config import PRODUCT
+from print_check.app.service import sample_result
 
-app = typer.Typer(help="Print Check：采购印前检查")
+app = typer.Typer(help="Print Check：PDF 印前页框与字体嵌入检查")
 
 
 @app.command()
@@ -20,13 +19,13 @@ def web(host: str = "127.0.0.1", port: int = 8000) -> None:
 
 @app.command()
 def demo(json_out: bool = False) -> None:
-    """用内置样例跑一次，输出结果。"""
-    data = execute(PRODUCT["sample"])
+    """用内置 PDF 样例跑一次，输出结果。"""
+    result = sample_result()
     if json_out:
-        typer.echo(json.dumps(data["result"], ensure_ascii=False, indent=2))
+        typer.echo(json.dumps(result, ensure_ascii=False, indent=2))
         return
-    typer.echo(data["result"]["summary"])
-    for section in data["result"]["sections"]:
+    typer.echo(result["summary"])
+    for section in result["sections"]:
         typer.echo(f"\n## {section['heading']}")
         if section.get("type") == "table":
             for row in section["rows"]:

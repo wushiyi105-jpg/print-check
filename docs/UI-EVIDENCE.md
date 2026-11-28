@@ -1,27 +1,31 @@
-# UI 证据
+# Print Check v0.1.2 UI 证据
 
-本仓 8 张真实浏览器截图，均由 Playwright 驱动 Chrome、按 CSS 视口尺寸截取。
+服务：`http://127.0.0.1:8023`，真实上传 `static/samples/print-sample.pdf`，记录 `5d07ef6d6584`。
+浏览器：Chrome，Playwright，headless；截图均整页。
 
-| 文件 | 视口 | 页面 |
-| --- | --- | --- |
-| `assets/shots/print-check-landing-1280.png` | 1280×900 | 落地页 |
-| `assets/shots/print-check-workbench-1280.png` | 1280×900 | 工作台 |
-| `assets/shots/print-check-workbench-768.png` | 768×900 | 工作台 |
-| `assets/shots/print-check-workbench-390.png` | 390×900 | 工作台 |
-| `assets/shots/print-check-workbench-360.png` | 360×900 | 工作台 |
-| `assets/shots/print-check-result-1280.png` | 1280×900 | 结果详情 |
-| `assets/shots/print-check-result-390.png` | 390×900 | 结果详情 |
-| `assets/shots/print-check-settings-390.png` | 390×900 | 设置 |
+| 文件 | 尺寸 | 说明 |
+|---|---|---|
+| `assets/shots/print-check-landing-1280.png` | 1280×980 | 落地页：样例报告 5 页 2 通过 / 3 有问题，逐页结论可见 |
+| `assets/shots/print-check-workbench-1280.png` | 1280×1255 | 工作台 1280：PDF 已选、规格四项、右侧读取顺序与最近记录 |
+| `assets/shots/print-check-workbench-768.png` | 768×1786 | 工作台 768：侧栏落到主卡下方，操作按钮横排 |
+| `assets/shots/print-check-workbench-390.png` | 390×2176 | 工作台 390：规格 2 列，按钮单列，字段无截断 |
+| `assets/shots/print-check-workbench-360.png` | 360×2176 | 工作台 360：与 390 相同结构，无横向滚动 |
+| `assets/shots/print-check-result-1280.png` | 1280×1300 | 报告 1280：4 指标、逐页表、字体表、下载与问题定位 |
+| `assets/shots/print-check-result-768.png` | 768×2047 | 报告 768：表格保留列，侧栏下移 |
+| `assets/shots/print-check-result-390.png` | 390×3192 | 报告 390：逐页表和字体表转纵向卡片，每行带数据标签 |
+| `assets/shots/print-check-result-360.png` | 360×3192 | 报告 360：无横向滚动，问题句完整换行 |
+| `assets/shots/print-check-blocked-1280.png` | 1280×1314 | 异常：加密 PDF 被拒绝，顶部红框提示，未生成记录 |
+| `assets/shots/print-check-settings-390.png` | 390×920 | 模型设置 390：Base URL/模型/Key 输入完整可见 |
 
-## 已核对的交互
+## 页面状态
 
-- 工作台点「填入样例」后提交，落结果页；同一份结果供页面与 CSV / Markdown 导出。
-- 结果页保留输入回看、异常清单和导出按钮。
-- 设置页显示身份、默认单位与模型 Key 掩码；保存路径为 `data/settings.json`。
-- 360 / 390 下主按钮 48px 高，表格可横滑，正文不横向溢出。
+- 工作台：PDF 选择控件显示真实文件名；成品宽/高、出血、字体嵌入四项与产品规格一致。
+- 报告：状态徽标“需处理”；4 个指标；逐页表第 1/5 页“通过”，第 2/3/4 页“有问题”；字体表第 4 页 `/Helvetica /Type1` 标“否”。
+- 异常：`alert` 在表单最前，提示“加密 PDF 不能读取页框；请先解密”；表单保留已选规格。
+- 移动端：逐页表和字体表在 390/360 下为纵向卡片，`data-label` 显示“成品尺寸 / 出血 / 嵌入/字体 / 框来源 / 结论”，不依赖横向滚动。
 
-## 未覆盖
+## 视觉检查
 
-- 真实用户试用、真实模型连接、弱网和手机键盘展开仍需实测。
-> **v0.1.1 证据边界**：本文件中的截图来自 v0.1.0 主布局，仅用于产品结构参考；v0.1.1 新增的模型设置页与 AI 助手页尚未重截。不要把旧截图当作 v0.1.1 的 UI 验收证据。真实模型连接和真实用户试用均未进行。
-
+- 无文字被裁切；`ArialMT`、`/Helvetica`、`Type1`、`297.0×210.0 mm` 在 360 宽完整显示。
+- 4 指标在 1280 为 4 列，768/390/360 为 2 列。
+- 页面只用真实报告数据与真实样例 PDF，无占位图。

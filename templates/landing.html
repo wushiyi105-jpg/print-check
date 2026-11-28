@@ -13,11 +13,19 @@
     <span class="eyebrow">真实样例的结果</span>
     <h2>{{ sample.title }}</h2>
     <p>{{ sample.summary }}</p>
-    <div class="metrics">{% for m in sample.metrics %}<div class="metric {{ m.tone }}"><span>{{ m.label }}</span><b>{{ m.value }}</b></div>{% endfor %}</div>
+    <div class="metrics print-landing-metrics">{% for m in sample.metrics %}<div class="metric {{ m.tone }}"><span>{{ m.label }}</span><b>{{ m.value }}</b></div>{% endfor %}</div>
     {% for section in sample.sections[:1] %}
-      <div class="mini-table"><table><thead><tr>{% for c in section.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead><tbody>{% for row in section.rows %}<tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+      <div class="mini-table landing-table print-landing-table"><table>
+        <thead><tr><th>页</th><th>成品尺寸</th><th>出血</th><th>结论</th></tr></thead>
+        <tbody>{% for row in section.rows %}<tr>
+          <td class="page-no">{{ row[0] }}</td>
+          <td>{{ row[1] }} mm</td>
+          <td>{{ row[2] }}</td>
+          <td><span class="result-tag {% if row[5] == '通过' %}ok{% else %}bad{% endif %}">{{ row[5] }}</span></td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
     {% endfor %}
-    <p class="fine">这是本地种子数据的实际输出，不是效果图。</p>
+    <p class="fine">这是本地 5 页 PDF 的实际输出，不是效果图。</p>
   </section>
 </main>
 {% endblock %}

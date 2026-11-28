@@ -1,5 +1,14 @@
 # 变更记录
 
+## 0.1.2 · 2026-11-29
+
+- 工作台改为真实 PDF 上传：直接读 `MediaBox` / `CropBox` / `TrimBox` / `BleedBox`，按成品宽高、出血和字体嵌入要求逐页判定；问题句带页码。
+- 字体检查读取 `FontDescriptor` 下的 `FontFile` / `FontFile2` / `FontFile3`，Type0 查 `DescendantFonts`；无字体资源的页面单列。
+- 新增 5 页真实样例 PDF：2 页通过，3 页分别复现出血不足、成品尺寸不符、Helvetica 未嵌入。
+- 报告页展示逐页尺寸/出血/框来源/字体数量，字体表给出每页实际字体；CSV/Markdown 可直接导给印厂；原始 PDF 可回查。
+- 修复出血计算方向写反导致全部页面报 0 mm 的问题；加密 PDF、非 PDF、损坏文件、超过 100 页均拒绝。
+- 测试 21 条，覆盖真实页框、字体嵌入、出血、坏文件、上传、导出与 404。
+
 ## 0.1.1 · 2026-11-29
 
 - 新增独立模型设置页 `/app/settings/ai`：OpenAI 兼容 Base URL、模型名、Key；Key 以 Fernet 密文本机保存，页面只显示末四位。

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ p.name }} 工作台{% endblock %}
+{% block title %}{{ p.name }} · 印前检查台{% endblock %}
 {% block body %}
 <main class="shell">
   <section class="hero small">
@@ -10,34 +10,65 @@
   </section>
 
   {% if records %}
-<section class="current-strip"><div><span class="eyebrow">最近处理</span><b>{{ records[0].summary }}</b></div><span class="muted">{{ records[0].created_at[:10] }}</span></section>
-{% endif %}
+  <section class="current-strip"><div><span class="eyebrow">最近一次</span><b>{{ records[0].summary }}</b></div><span class="muted">{{ records[0].created_at[:16].replace('T',' ') }}</span></section>
+  {% endif %}
 
-  <div class="workspace">
-    <section class="pad">
+  <div class="workspace print-workspace">
+    <section class="pad print-pad">
       {% if error %}<div class="alert">{{ error }}</div>{% endif %}
-      {% if draft %}<div class="draftbar">已带入 AI 助手草稿；确认字段后再执行。<a href="/app">清掉</a></div>{% endif %}
-      <form method="post" action="/app/run" enctype="multipart/form-data">
-        {% for f in p.fields %}
-          {% if f.type == "file" %}
-            <label class="field"><span>{{ f.label }}</span><input type="file" name="{{ f.name }}" {% if f.multiple %}multiple{% endif %} accept="{{ f.accept|default('') }}"></label>
-          {% else %}
-            <label class="field"><span>{{ f.label }}</span><textarea name="{{ f.name }}" rows="{{ f.rows|default(4) }}" placeholder="{{ f.placeholder|default('') }}">{{ values.get(f.name,'') }}</textarea></label>
-          {% endif %}
-        {% endfor %}
-        <div class="actionline"><button class="btn" type="submit">{{ p.action }}</button><button class="btn ghost" type="button" id="fill-sample">填入样例</button>
-        <a class="btn ghost" href="/app/assistant">让 AI 帮我填</a></div>
-        <p class="fine">结果由本地规则复算；样例和真实资料都保留在记录里，可区分。</p>
+      {% if draft %}<div class="draftbar">已带入 AI 助手草稿；本仓需要 PDF 文件，请上传后执行。<a href="/app">清掉</a></div>{% endif %}
+      <div class="print-intro">
+        <span class="eyebrow">Step 01 · 真实 PDF</span>
+        <h2>先看文件里到底有什么</h2>
+        <p>不做页面截图识别：直接读 PDF 的 MediaBox、CropBox、TrimBox、BleedBox，以及字体对象有没有 FontFile。问题写到页码。</p>
+      </div>
+      <form method="post" action="/app/run" enctype="multipart/form-data" class="print-form">
+        <label class="pdf-drop">
+          <input type="file" name="pdf" accept="application/pdf,.pdf" required>
+          <span class="pdf-icon">PDF</span>
+          <span class="upload-kicker">送印文件</span>
+          <b>选择 PDF</b>
+          <small>≤ 25 MB · ≤ 100 页 · 加密 PDF 先解密</small>
+        </label>
+
+        <div class="profile-block">
+          <div class="profile-head"><span class="eyebrow">Step 02 · 成品规格</span><span>单位 mm · 容差 ±0.5</span></div>
+          <div class="profile-grid">
+            <label class="field"><span>成品宽</span><input type="number" name="trim_w" value="{{ values.get('trim_w','210') }}" step="0.1" min="1" required></label>
+            <label class="field"><span>成品高</span><input type="number" name="trim_h" value="{{ values.get('trim_h','297') }}" step="0.1" min="1" required></label>
+            <label class="field"><span>要求出血</span><input type="number" name="bleed" value="{{ values.get('bleed','3') }}" step="0.1" min="0" required></label>
+            <label class="field check-field"><span>要求字体嵌入</span><input type="checkbox" name="font_required" value="1" {% if values.get('font_required','1') in ('1','on','true','yes') %}checked{% endif %}><b>缺嵌字即报问题</b></label>
+          </div>
+        </div>
+
+        <div class="actionline">
+          <button class="btn" type="submit">{{ p.action }}</button>
+          <a class="btn ghost" href="/static/samples/print-sample.pdf" download>下载样例 PDF</a>
+          <a class="btn ghost" href="/app/records">查看历史报告</a>
+        </div>
+        <p class="fine">样例 5 页：2 页通过，3 页分别暴露出血不足、成品尺寸不符、字体未嵌入。所有结论都能回到具体页。</p>
       </form>
     </section>
 
-    <aside class="side">
-      <span class="eyebrow">最近处理</span>
-{% if records %}
+    <aside class="side print-side">
+      <span class="eyebrow">读取顺序</span>
+      <div class="box-stack">
+        <div><b>MediaBox</b><span>纸张物理框</span></div>
+        <div><b>CropBox</b><span>显示/裁切框</span></div>
+        <div><b>TrimBox</b><span>成品裁切框 · 优先</span></div>
+        <div><b>BleedBox</b><span>出血框 · 算四边余量</span></div>
+      </div>
+      <span class="eyebrow">字体证据</span>
+      <div class="font-note">
+        <b>FontDescriptor → 字体程序</b>
+        <p>查 FontFile / FontFile2 / FontFile3；Type0 继续查 DescendantFonts。没有字体资源的页面也单列。</p>
+      </div>
+      <span class="eyebrow recent-head">最近处理</span>
+      {% if records %}
         {% for r in records %}
-          <a class="recent" href="/app/records/{{ r.id }}"><b>{{ r.summary[:52] }}</b><span>{{ r.created_at[:16].replace('T',' ') }}</span></a>
+          <a class="recent" href="/app/records/{{ r.id }}"><b>{{ r.summary[:54] }}</b><span>{{ r.created_at[:16].replace('T',' ') }}</span></a>
         {% endfor %}
-      {% else %}<p class="empty">还没有记录。先用样例跑一单。</p>{% endif %}
+      {% else %}<p class="empty">还没有报告。用样例 PDF 跑第一单。</p>{% endif %}
       <a class="side-link" href="/app/records">全部记录 →</a>
     </aside>
   </div>
@@ -45,12 +76,10 @@
 {% endblock %}
 {% block scripts %}
 <script>
-const sample = {{ p.sample|tojson }};
-document.getElementById('fill-sample')?.addEventListener('click', () => {
-  for (const [k, v] of Object.entries(sample)) {
-    const el = document.querySelector(`[name="${k}"]`);
-    if (el) { el.value = v; el.dispatchEvent(new Event('input', {bubbles:true})); }
-  }
+const input = document.querySelector('.pdf-drop input[type=file]');
+input?.addEventListener('change', () => {
+  const name = input.files?.[0]?.name;
+  if (name) { input.closest('.pdf-drop').classList.add('has-file'); input.closest('.pdf-drop').querySelector('b').textContent = name; }
 });
 </script>
 {% endblock %}

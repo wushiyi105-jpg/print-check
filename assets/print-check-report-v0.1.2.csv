@@ -1,0 +1,6 @@
+page,trim_w_mm,trim_h_mm,bleed_mm,box_source,font_embedded,font_total,status,issues
+1,210.0,297.0,3.0,TrimBox,1,1,通过,
+2,210.0,297.0,0.0,TrimBox,1,1,有问题,第 2 页：出血 0.0 mm，要求至少 3.0 mm
+3,297.0,210.0,3.0,TrimBox,1,1,有问题,第 3 页：成品尺寸 297.0×210.0 mm，要求 210.0×297.0 mm
+4,210.0,297.0,3.0,TrimBox,0,1,有问题,第 4 页：字体未嵌入（/Helvetica）
+5,210.0,297.0,3.0,TrimBox,1,1,通过,

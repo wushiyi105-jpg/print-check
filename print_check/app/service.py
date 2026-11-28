@@ -1,25 +1,56 @@
-"""应用用例：执行一次对账并保存。"""
+"""应用用例：读取真实 PDF，生成逐页印前问题报告。"""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime
+from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from print_check.domain.reconcile import DomainError, run
+from print_check.adapters.pdf import PdfError, read_pdf
+from print_check.domain.engine import audit, parse_profile, run
+
+ROOT = Path(__file__).resolve().parents[2]
+SAMPLE_PDF = ROOT / "static" / "samples" / "print-sample.pdf"
+DEFAULT_PROFILE = {"trim_w": "210", "trim_h": "297", "bleed": "3", "font_required": "1"}
 
 
-def execute(fields: dict[str, Any]) -> dict[str, Any]:
-    """执行一次业务任务，返回可直接持久化的结果。"""
-    result = run(fields)
+def _now() -> str:
+    return datetime.now().astimezone().isoformat()
+
+
+def sample_result() -> dict[str, Any]:
+    raw = read_pdf(SAMPLE_PDF)
+    return audit(raw, parse_profile(DEFAULT_PROFILE))
+
+
+def check(pdf_path: Path, profile_fields: dict[str, Any], source_name: str) -> dict[str, Any]:
+    profile = parse_profile(profile_fields)
+    raw = read_pdf(pdf_path)
+    result = audit(raw, profile)
+    record_id = uuid4().hex[:12]
+    result["meta"] = {
+        "file": source_name,
+        "bytes": raw["bytes"],
+        "page_count": raw["page_count"],
+        "profile": profile,
+        "path": str(pdf_path.resolve()),
+    }
     return {
-        "id": uuid4().hex[:12],
+        "id": record_id,
         "kind": "print-check",
-        "status": result.get("status", "ok"),
-        "created_at": datetime.now(timezone.utc).isoformat(),
-        "fields": fields,
+        "status": result["status"],
+        "created_at": _now(),
+        "fields": {"pdf_path": str(pdf_path.resolve()), "pdf_name": source_name, **profile},
         "result": result,
-        "summary": result.get("summary", ""),
+        "summary": result["summary"],
     }
 
 
-__all__ = ["execute", "DomainError"]
+def execute(fields: dict[str, Any]) -> dict[str, Any]:
+    """旧的文本入口保留给兼容调用；真实产品走 check()。"""
+    result = run(fields)
+    return {"id": uuid4().hex[:12], "kind": "print-check", "status": result.get("status", "ok"),
+            "created_at": _now(), "fields": fields, "result": result, "summary": result.get("summary", "")}
+
+
+__all__ = ["check", "sample_result", "execute", "PdfError", "SAMPLE_PDF", "DEFAULT_PROFILE"]
