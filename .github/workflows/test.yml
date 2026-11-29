@@ -42,15 +42,6 @@ jobs:
       - name: JUnit log
         if: always()
         run: cat pytest.xml
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: pytest-report
-          path: |
-            pytest.xml
-            pytest.log
-            coverage.xml
-            legacy-check.log
       - name: Empty DB migration
         run: |
           rm -f /tmp/print-check-empty.db
@@ -67,3 +58,12 @@ jobs:
           PY
       - name: Legacy v0.1.2 DB upgrade and record check
         run: uv run python scripts/check_legacy_db.py | tee legacy-check.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pytest-report
+          path: |
+            pytest.xml
+            pytest.log
+            coverage.xml
+            legacy-check.log
