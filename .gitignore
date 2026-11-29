@@ -4,6 +4,10 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+.coverage
+coverage.xml
+pytest.xml
+pytest.log
 data/*.db
 data/settings.json
 *.egg-info/

@@ -32,6 +32,13 @@ def test_upload_real_pdf_and_navigate_detail():
     assert "3 页有问题" in detail.text
     assert "第 3 页：成品尺寸" in detail.text
     assert "font-table" in detail.text
+    assert 'class="page-stage"' in detail.text
+    assert "issue-jump" in detail.text
+    record_id = url.rsplit("/", 1)[-1]
+    preview = client.get(f"/previews/{record_id}/page-1.png")
+    assert preview.status_code == 200
+    assert preview.content[:8] == b"\x89PNG\r\n\x1a\n"
+    assert client.get(f"/previews/{record_id}/page-99.png").status_code == 404
     assert client.get(url + ".csv").status_code == 200
     assert "trim_w_mm" in client.get(url + ".csv").text
     assert "第 2 页" in client.get(url + ".csv").text
@@ -39,6 +46,28 @@ def test_upload_real_pdf_and_navigate_detail():
     source = client.get(url + "/source.pdf")
     assert source.status_code == 200
     assert source.content[:4] == b"%PDF"
+
+
+def test_new_spec_keeps_old_record():
+    client = TestClient(app)
+    with SAMPLE.open("rb") as fh:
+        old = client.post("/app/run", data=FORM,
+                          files={"pdf": ("print-sample.pdf", fh, "application/pdf")},
+                          follow_redirects=False)
+    assert old.status_code == 303
+    old_url = old.headers["location"]
+    new_form = {"trim_w": "297", "trim_h": "210", "bleed": "3", "font_required": "1"}
+    with SAMPLE.open("rb") as fh:
+        new = client.post("/app/run", data=new_form,
+                          files={"pdf": ("print-sample.pdf", fh, "application/pdf")},
+                          follow_redirects=False)
+    assert new.status_code == 303
+    new_url = new.headers["location"]
+    old_detail = client.get(old_url)
+    new_detail = client.get(new_url)
+    assert "210.0×297.0" in old_detail.text
+    assert "297.0×210.0" in new_detail.text
+    assert old_url != new_url
 
 
 def test_no_file_is_explained():

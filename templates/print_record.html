@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{{ rec.result.title }} · {{ p.name }}{% endblock %}
 {% block body %}
-<main class="shell">
+{% set pages = rec.result.page_details or [] %}
+{% set issues = rec.result.issues_detail or [] %}
+{% set initial = issues[0].page if issues else (pages[0].page if pages else 1) %}
+<main class="shell print-result-shell">
   <a class="backlink" href="/app">← 回到印前检查台</a>
   <header class="detail-head">
     <div>
@@ -12,34 +15,84 @@
     <span class="status-badge {{ 'draft' if rec.result.status != 'ok' else 'ok' }}">{{ '需处理' if rec.result.status != 'ok' else '全部通过' }}</span>
   </header>
 
-  <section class="metrics print-metrics">
-    {% for m in rec.result.metrics %}
-      <div class="metric {{ m.tone|default('') }}"><span>{{ m.label }}</span><b>{{ m.value }}</b></div>
-    {% endfor %}
+  <section class="proof-band">
+    <div class="proof-band-main">
+      <span class="eyebrow">核验范围</span>
+      <h2>{{ rec.result.meta.page_count }} 页 · {{ rec.result.metrics[1].value }} 页有问题</h2>
+      <p>问题来自 PDF 页面字典和字体资源，不是 OCR 判断。每一条都能点回实际页，蓝色框是 TrimBox，红色框是当前问题对应的页面框。</p>
+      <div class="scope-chips">
+        <span>成品 {{ rec.result.meta.profile.trim_w }}×{{ rec.result.meta.profile.trim_h }} mm</span>
+        <span>要求出血 {{ rec.result.meta.profile.bleed }} mm</span>
+        <span>字体嵌入 {{ '必须' if rec.result.meta.profile.font_required else '不要求' }}</span>
+        <span>容差 ±{{ rec.result.meta.profile.tolerance }} mm</span>
+      </div>
+    </div>
+    <div class="issue-nav">
+      <div class="issue-nav-head"><span class="eyebrow">问题定位</span><span class="small-note">点一条跳到对应页</span></div>
+      {% for issue in issues %}
+      <button class="issue-jump" type="button" data-page="{{ issue.page }}" data-text="{{ issue.text }}">
+        <b>P{{ issue.page }} · {{ issue.kind }}</b><span>{{ issue.text }}</span>
+      </button>
+      {% else %}
+      <p class="empty">全部页通过，没有可定位的问题。</p>
+      {% endfor %}
+    </div>
   </section>
 
-  <div class="detail-grid print-detail">
-    <section class="pad report-pad">
-      <div class="preview-toolbar">
-        <div><span class="eyebrow">页框 · 字体</span><h2>逐页检查</h2></div>
-        <span class="report-note">框值来自 PDF 页面字典，不是 OCR</span>
+  <div class="pdf-review">
+    <section class="pad print-canvas">
+      <div class="viewer-head">
+        <div>
+          <span class="eyebrow">逐页核对</span>
+          <h2>页图 + 页框</h2>
+        </div>
+        <div class="viewer-actions">
+          <button class="btn ghost pager" id="prevPage" type="button">上一页</button>
+          <button class="btn ghost pager" id="nextPage" type="button">下一页</button>
+        </div>
       </div>
-      <div class="mini-table audit-table print-page-table">
-        <table>
-          <thead><tr><th>页</th><th>成品尺寸</th><th>出血</th><th>嵌入/字体</th><th>框来源</th><th>结论</th></tr></thead>
-          <tbody>
-          {% for row in rec.result.sections[0].rows %}
-            <tr>
-              <td class="page-no" data-label="页">{{ row[0] }}</td>
-              <td data-label="成品尺寸">{{ row[1] }} mm</td>
-              <td data-label="出血">{{ row[2] }}</td>
-              <td data-label="嵌入/字体">{{ row[3] }}</td>
-              <td data-label="框来源">{{ row[4] }}</td>
-              <td data-label="结论"><span class="result-tag {% if row[5] == '通过' %}ok{% else %}bad{% endif %}">{{ row[5] }}</span></td>
-            </tr>
-          {% endfor %}
-          </tbody>
-        </table>
+
+      <div class="page-tabs" role="tablist" aria-label="PDF 页面">
+        {% for page in pages %}
+        <button class="page-tab" type="button" role="tab" data-page="{{ page.page }}" aria-label="第 {{ page.page }} 页">
+          <img src="{{ page.preview_url }}" alt="第 {{ page.page }} 页缩略图" loading="lazy">
+          <span>P{{ page.page }} <i>{{ '通过' if page.passed else '有问题' }}</i></span>
+        </button>
+        {% endfor %}
+      </div>
+
+      <figure class="page-stage" id="pageStage" data-page="{{ initial }}">
+        {% if pages %}
+        <div class="page-media">
+          <img id="pageImage" src="{{ pages[initial - 1].preview_url }}" alt="第 {{ initial }} 页实际渲染">
+          <div id="trimBox" class="trim-box" aria-hidden="true"></div>
+        </div>
+        {% else %}
+        <div class="empty">没有可显示的页面预览。</div>
+        {% endif %}
+        <figcaption id="pageCaption">第 {{ initial }} / {{ pages|length }} 页</figcaption>
+      </figure>
+      <p class="fine">页图是实际 PDF 的本地渲染；彩色框是按 MediaBox 与 TrimBox 的坐标叠加，不是另画的示意图。360/390 宽可横向查看页标签，点问题跳页不依赖缩略图。</p>
+
+      <div class="geometry-block">
+        <div class="subhead"><span class="eyebrow">页面几何</span><h3>方向、UserUnit 与框来源</h3></div>
+        <div class="mini-table geom-table">
+          <table>
+            <thead><tr><th>页</th><th>方向 / 旋转</th><th>UserUnit</th><th>TrimBox</th><th>Media/Crop/Bleed</th><th>结论</th></tr></thead>
+            <tbody>
+            {% for page in pages %}
+              <tr>
+                <td class="page-no">{{ page.page }}</td>
+                <td>{{ page.orientation }} · {{ page.rotation }}°</td>
+                <td>{{ page.user_unit }}</td>
+                <td>{{ page.trim_source }}</td>
+                <td>{{ '有' if page.boxes.media else '缺' }} / {{ '有' if page.boxes.crop else '缺' }} / {{ '有' if page.boxes.bleed else '缺' }}</td>
+                <td><span class="result-tag {{ 'ok' if page.passed else 'bad' }}">{{ '通过' if page.passed else '有问题' }}</span></td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div class="subhead"><span class="eyebrow">字体对象</span><h3>每页实际字体</h3></div>
@@ -52,7 +105,7 @@
               <td class="page-no" data-label="页">{{ row[0] }}</td>
               <td class="font-name" data-label="字体">{{ row[1] }}</td>
               <td data-label="类型">{{ row[2] }}</td>
-              <td data-label="嵌入"><span class="result-tag {% if row[3] == '是' %}ok{% else %}bad{% endif %}">{{ row[3] }}</span></td>
+              <td data-label="嵌入"><span class="result-tag {{ 'ok' if row[3] == '是' else 'bad' }}">{{ row[3] }}</span></td>
             </tr>
           {% endfor %}
           </tbody>
@@ -61,10 +114,10 @@
       <p class="fine">字体嵌入判定：FontDescriptor 中存在 FontFile、FontFile2 或 FontFile3；Type0 会查 DescendantFonts。没有字体资源也单列。</p>
     </section>
 
-    <aside class="side detail-side print-side">
+    <aside class="side print-result-side">
       <span class="eyebrow">下一步</span>
       <h2 class="side-title">带走这份问题单</h2>
-      <p class="side-copy">CSV 保留每页尺寸、出血、字体数量和问题句子；Markdown 适合直接发给印厂。</p>
+      <p class="side-copy">CSV 保留每页尺寸、方向、出血、字体数量和问题句子；Markdown 适合直接发给印厂。</p>
       <a class="btn" href="/app/records/{{ rec.id }}.csv">导出问题 CSV</a>
       <a class="btn ghost" href="/app/records/{{ rec.id }}.md">导出 Markdown</a>
       <a class="btn ghost" href="/app/records/{{ rec.id }}/source.pdf">下载原始 PDF</a>
@@ -78,12 +131,73 @@
       </div>
 
       <div class="side-sect">
-        <span class="eyebrow">问题定位</span>
+        <span class="eyebrow">逐页明细</span>
         <ul class="bullet">
-          {% for item in rec.result.sections[2]['items'] %}<li>{{ item }}</li>{% endfor %}
+          {% for row in rec.result.sections[0].rows %}
+          <li><button class="text-jump" type="button" data-page="{{ row[0] }}">第 {{ row[0] }} 页 · {{ row[1] }}</button> <span class="fine">{{ row[5] }}</span></li>
+          {% endfor %}
         </ul>
       </div>
     </aside>
   </div>
 </main>
+{% endblock %}
+{% block scripts %}
+<script id="pageData" type="application/json">{{ (rec.result.page_details or [])|tojson }}</script>
+<script>
+(() => {
+  const pages = JSON.parse(document.getElementById('pageData').textContent || '[]');
+  const stage = document.getElementById('pageStage');
+  const image = document.getElementById('pageImage');
+  const box = document.getElementById('trimBox');
+  const caption = document.getElementById('pageCaption');
+  const prev = document.getElementById('prevPage');
+  const next = document.getElementById('nextPage');
+  if (!pages.length || !image || !stage) return;
+  const tabs = [...document.querySelectorAll('.page-tab')];
+  const issueButtons = [...document.querySelectorAll('.issue-jump')];
+  const textButtons = [...document.querySelectorAll('.text-jump')];
+  const numbers = pages.map(p => Number(p.page));
+  function show(number, highlightText = '', scroll = true) {
+    const page = pages.find(p => Number(p.page) === Number(number));
+    if (!page) return;
+    image.src = page.preview_url;
+    image.alt = `第 ${number} 页实际渲染`;
+    if (box) {
+      const b = page.box_pct || {};
+      box.style.left = `${b.left || 0}%`;
+      box.style.top = `${b.top || 0}%`;
+      box.style.width = `${b.width || 100}%`;
+      box.style.height = `${b.height || 100}%`;
+      box.classList.toggle('highlight', Boolean(highlightText));
+    }
+    stage.dataset.page = number;
+    if (caption) caption.textContent = `第 ${number} / ${pages.length} 页 · ${page.orientation} ${page.rotation}° · ${page.width_mm}×${page.height_mm} mm · 框来源 ${page.trim_source}`;
+    tabs.forEach(tab => {
+      const on = Number(tab.dataset.page) === Number(number);
+      tab.classList.toggle('active', on);
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    const index = numbers.indexOf(Number(number));
+    if (prev) prev.disabled = index <= 0;
+    if (next) next.disabled = index < 0 || index >= numbers.length - 1;
+    // 只有用户主动跳页才滚动；首屏保留报告摘要
+    if (scroll) stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  tabs.forEach(tab => tab.addEventListener('click', () => show(tab.dataset.page)));
+  issueButtons.forEach(btn => btn.addEventListener('click', () => show(btn.dataset.page, btn.dataset.text || '问题')));
+  textButtons.forEach(btn => btn.addEventListener('click', () => show(btn.dataset.page, '问题')));
+  prev?.addEventListener('click', () => {
+    const i = numbers.indexOf(Number(stage.dataset.page));
+    if (i > 0) show(numbers[i - 1]);
+  });
+  next?.addEventListener('click', () => {
+    const i = numbers.indexOf(Number(stage.dataset.page));
+    if (i >= 0 && i < numbers.length - 1) show(numbers[i + 1]);
+  });
+  const first = Number(stage.dataset.page);
+  const firstIssue = issueButtons.find(btn => Number(btn.dataset.page) === first);
+  show(first, firstIssue?.dataset.text || '', false);
+})();
+</script>
 {% endblock %}

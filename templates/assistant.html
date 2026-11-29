@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}AI 助手 · {{ p.name }}{% endblock %}
 {% block body %}
+<main class="shell">
 <section class="pagehead">
   <p class="eyebrow">AI 助手 · 只填字段，不代替提交</p>
   <h1>让 AI 先整理，再核对提交。</h1>
@@ -54,6 +55,7 @@
   </div>
 </section>
 {% endif %}
+</main>
 <script>
 const AI_SAMPLE = {{ p.sample | tojson }};
 document.getElementById('fill-ai-sample')?.addEventListener('click', () => {

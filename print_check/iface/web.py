@@ -110,11 +110,14 @@ async def run_product(request: Request,
                       bleed: str = Form("3"),
                       font_required: str = Form("")):
     values = {"trim_w": trim_w, "trim_h": trim_h, "bleed": bleed, "font_required": font_required}
+    path: Path | None = None
     try:
         path, name = await _save_pdf(pdf)
         data = service.check(path, values, name)
         store.save("print-check", data["status"], data["fields"], data["result"], data["id"])
     except (DomainError, service.PdfError) as exc:
+        if path and path.exists():
+            path.unlink(missing_ok=True)
         return TEMPLATES.TemplateResponse(request, "index.html", {
             "values": values, "records": store.list("print-check", 6), "draft": None, "error": str(exc),
         }, status_code=400)
@@ -163,11 +166,25 @@ def source_pdf(record_id: str):
     return FileResponse(path, media_type="application/pdf", filename=rec["fields"].get("pdf_name", "source.pdf"))
 
 
+@app.get("/previews/{record_id}/{filename}")
+def preview_page(record_id: str, filename: str):
+    if not filename.startswith("page-") or not filename.endswith(".png"):
+        return PlainTextResponse("预览不存在", status_code=404)
+    number = filename[5:-4]
+    if not number.isdigit():
+        return PlainTextResponse("预览不存在", status_code=404)
+    target = (service.PREVIEW_ROOT / record_id / filename).resolve()
+    base = service.PREVIEW_ROOT.resolve()
+    if not target.is_relative_to(base) or not target.is_file():
+        return PlainTextResponse("预览不存在", status_code=404)
+    return FileResponse(target, media_type="image/png")
+
+
 @app.get("/files/{path:path}")
 def serve_file(path: str):
     base = (ROOT / "data").resolve()
     target = (base / path).resolve()
-    if not str(target).startswith(str(base)) or not target.is_file():
+    if not target.is_relative_to(base) or not target.is_file():
         return PlainTextResponse("文件不存在", status_code=404)
     return FileResponse(target)
 

@@ -1,6 +1,7 @@
 """产品配置：文案、字段、样例和主题只在这里改。"""
+from typing import Any
 
-PRODUCT = {
+PRODUCT: dict[str, Any] = {
   "name": "Print Check",
   "scope": "local",
   "slug": "print-check",
@@ -8,7 +9,7 @@ PRODUCT = {
   "cn": "印前检查",
   "kicker": "逐页问题单与定位",
   "headline": "送印厂前，先把会退回来的页挑出来。",
-  "deck": "直接读取 PDF 的 MediaBox / CropBox / TrimBox / BleedBox 和字体资源；问题落到具体页码，不靠人工登记。",
+  "deck": "读取 PDF 的 MediaBox / CropBox / TrimBox / BleedBox、/Rotate 与 /UserUnit，并按字体资源确认嵌入；问题落到具体页码，不靠人工登记。",
   "action": "读取 PDF 并出报告",
   "steps": [
     "上传 PDF 并填成品规格",

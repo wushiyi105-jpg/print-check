@@ -1,5 +1,15 @@
 # 变更记录
 
+## 0.1.3 · 2026-11-30
+
+- 报告页改为「核验范围 + 问题定位 + 实际页图」：问题、页标签、上一页/下一页都可切页，TrimBox 按 MediaBox 坐标叠加并高亮；桌面默认页图 + 问题导航，手机保留跳页和快速导出。
+- PDF 读取补 `/Rotate` 与 `/UserUnit`：90°/270° 交换显示宽高，尺寸和出血按真实单位换算；缺 TrimBox / CropBox 时明确提示证据不足，并在几何表里列出方向、旋转、单位和框来源。
+- 用 `pypdfium2` 渲染实际页 PNG，存 `data/previews/<记录 ID>/page-N.png`；预览生成失败清理本次上传与预览目录。
+- 新增 `tests/test_edges.py`：90°/270° 旋转、UserUnit、缺 TrimBox/CropBox、PNG 预览；新增改规格后旧记录仍保留旧值的 Web 用例。
+- 提交改为 fetch 忙态；网络中断保留 PDF/规格，同一按钮可重试；非 PDF、加密 PDF、超限回到表单。
+- CI 增加 `mypy`、覆盖率门槛 70%、空库升级、v0.1.2 样本库升级和 `legacyv01201` 旧记录核对；migrations 支持 `PRINT_CHECK_DB`。
+- 本机 27 条测试全过；16 张桌面/手机截图、390 流程录屏和交互 JSON 作为同提交证据。
+
 ## 0.1.2 · 2026-11-29
 
 - 工作台改为真实 PDF 上传：直接读 `MediaBox` / `CropBox` / `TrimBox` / `BleedBox`，按成品宽高、出血和字体嵌入要求逐页判定；问题句带页码。

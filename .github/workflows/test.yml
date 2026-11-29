@@ -10,10 +10,14 @@ jobs:
           python-version: "3.12"
       - run: uv sync --locked
       - run: uv run ruff check .
-      - name: pytest with JUnit
+      - name: mypy
+        run: uv run mypy print_check
+      - name: pytest with JUnit and coverage
         run: |
           set -o pipefail
-          uv run pytest -q --junitxml=pytest.xml 2>&1 | tee pytest.log
+          uv run pytest -q --junitxml=pytest.xml \
+            --cov=print_check --cov-report=xml:coverage.xml \
+            --cov-report=term-missing --cov-fail-under=70 2>&1 | tee pytest.log
       - name: Test counts
         if: always()
         run: |
@@ -45,4 +49,21 @@ jobs:
           path: |
             pytest.xml
             pytest.log
-      - run: uv run alembic upgrade head
+            coverage.xml
+            legacy-check.log
+      - name: Empty DB migration
+        run: |
+          rm -f /tmp/print-check-empty.db
+          PRINT_CHECK_DB=/tmp/print-check-empty.db uv run alembic upgrade head
+          PRINT_CHECK_DB=/tmp/print-check-empty.db python - <<'PY'
+          import os, sqlite3
+          path = os.environ['PRINT_CHECK_DB']
+          with sqlite3.connect(path) as conn:
+              version = conn.execute('select version_num from alembic_version').fetchone()[0]
+              tables = {row[0] for row in conn.execute("select name from sqlite_master where type='table'")}
+          assert version == '0001', version
+          assert 'records' in tables, tables
+          print(f'empty db ok: {path} version={version} tables={sorted(tables)}')
+          PY
+      - name: Legacy v0.1.2 DB upgrade and record check
+        run: uv run python scripts/check_legacy_db.py | tee legacy-check.log

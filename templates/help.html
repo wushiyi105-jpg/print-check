@@ -4,10 +4,20 @@
 <main class="shell narrow">
   <section class="hero small"><span class="rule">帮助</span><h1>怎么开始，失败了怎么找回</h1></section>
   <section class="pad prose">
-    <h3>三步</h3><ol><li>在工作台点「填入样例」，先看一遍结果。</li><li>换成自己的真实单据；错误会指出哪一列、哪一行。</li><li>打开记录页导出 CSV 或 Markdown，带走差异单。</li></ol>
-    <h3>数据在哪</h3><p>默认在 <code>data/{{ p.repo }}.db</code>；可用环境变量改路径。导出的文件由记录页生成，不额外复制隐私字段。</p>
-    <h3>模型没接入</h3><p>AI 助手会退回本地规则建议；所有结果都能在手工表单里改完再保存。模型 Key 由使用者自己配置。</p>
-    <h3>支持</h3><p>在 GitHub 仓开 Issue，附上记录 ID 和复现输入；不要贴 Key 或隐私原文。</p>
+    <h3>三步</h3>
+    <ol>
+      <li>在印前检查台上传真实 PDF，填成品宽、高和要求出血。</li>
+      <li>报告页先看「核验范围与问题定位」，点一条问题跳到实际页；页图来自本地渲染。</li>
+      <li>导出问题 CSV / Markdown；回记录列表可重开同一份报告。</li>
+    </ol>
+    <h3>数据在哪</h3>
+    <p>数据库默认 <code>data/print-check.db</code>，可用 <code>PRINT_CHECK_DB</code> 改路径；上传件在 <code>data/uploads/</code>，页预览在 <code>data/previews/&lt;记录 ID&gt;/</code>。导出件由记录页现场生成。</p>
+    <h3>AI 助手</h3>
+    <p>助手需要使用者自己保存 OpenAI 兼容的 Base URL、模型名和 Key；只生成待确认字段草稿，不会替用户提交。未配置、超时或返回不合法时保留原文；没有本地规则假装 AI。</p>
+    <h3>失败恢复</h3>
+    <p>非 PDF、加密 PDF、超过 25 MB 或 100 页会回到表单并说明原因；PDF、规格和已选页仍保留，可直接重试。预览生成失败会删除本次上传与预览副本。</p>
+    <h3 id="project-author">作者与联系</h3>
+    <p>罗之之 · GitHub <a href="https://github.com/wushiyi105-jpg">@wushiyi105-jpg</a> · <a href="tel:+8615071889700">15071889700</a></p>
   </section>
 </main>
 {% endblock %}

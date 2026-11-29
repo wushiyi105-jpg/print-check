@@ -20,9 +20,9 @@
       <div class="print-intro">
         <span class="eyebrow">Step 01 · 真实 PDF</span>
         <h2>先看文件里到底有什么</h2>
-        <p>不做页面截图识别：直接读 PDF 的 MediaBox、CropBox、TrimBox、BleedBox，以及字体对象有没有 FontFile。问题写到页码。</p>
+        <p>不做页面截图识别：直接读 PDF 的 MediaBox、CropBox、TrimBox、BleedBox、/Rotate、/UserUnit，以及字体对象有没有 FontFile。问题写到页码。</p>
       </div>
-      <form method="post" action="/app/run" enctype="multipart/form-data" class="print-form">
+      <form method="post" action="/app/run" enctype="multipart/form-data" class="print-form" id="printForm">
         <label class="pdf-drop">
           <input type="file" name="pdf" accept="application/pdf,.pdf" required>
           <span class="pdf-icon">PDF</span>
@@ -41,8 +41,9 @@
           </div>
         </div>
 
+        <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
         <div class="actionline">
-          <button class="btn" type="submit">{{ p.action }}</button>
+          <button class="btn" type="submit" id="runButton">读取 PDF 并出报告</button>
           <a class="btn ghost" href="/static/samples/print-sample.pdf" download>下载样例 PDF</a>
           <a class="btn ghost" href="/app/records">查看历史报告</a>
         </div>
@@ -80,6 +81,33 @@ const input = document.querySelector('.pdf-drop input[type=file]');
 input?.addEventListener('change', () => {
   const name = input.files?.[0]?.name;
   if (name) { input.closest('.pdf-drop').classList.add('has-file'); input.closest('.pdf-drop').querySelector('b').textContent = name; }
+});
+const form = document.getElementById('printForm');
+const status = document.getElementById('formStatus');
+const runButton = document.getElementById('runButton');
+form?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!form.reportValidity()) return;
+  const label = runButton.textContent;
+  runButton.disabled = true;
+  runButton.textContent = '正在读取 PDF…';
+  status.className = 'form-status busy';
+  status.textContent = '正在上传并生成逐页预览…';
+  try {
+    const response = await fetch(form.action, { method: 'POST', body: new FormData(form), redirect: 'follow' });
+    if (response.redirected) { location.href = response.url; return; }
+    const html = await response.text();
+    const parsed = new DOMParser().parseFromString(html, 'text/html');
+    const message = parsed.querySelector('.alert')?.textContent?.trim() || `检查失败（HTTP ${response.status}）`;
+    status.className = 'form-status error';
+    status.textContent = `${message}；PDF 和规格仍在表单里，可直接重试。`;
+  } catch (error) {
+    status.className = 'form-status error';
+    status.textContent = '网络中断，PDF 和规格仍在表单里；恢复网络后直接点同一按钮重试。';
+  } finally {
+    runButton.disabled = false;
+    runButton.textContent = label;
+  }
 });
 </script>
 {% endblock %}
