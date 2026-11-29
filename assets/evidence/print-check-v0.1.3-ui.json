@@ -1,0 +1,576 @@
+{
+  "code": {
+    "head": "a49aca32290bd91616b1397bb83d08fe3bc9d22a",
+    "tracked_dirty": false,
+    "changed": []
+  },
+  "base_url": "http://127.0.0.1:8043",
+  "captured_at": "2026-11-30T01:22:19.973306+08:00",
+  "desktop": {
+    "record_url": "http://127.0.0.1:8043/app/records/ad9a7487becb",
+    "record_id": "ad9a7487becb",
+    "initial": {
+      "caption": "第 2 / 5 页 · 竖版 0° · 210×297 mm · 框来源 TrimBox",
+      "stagePage": "2",
+      "imageSrc": "/previews/ad9a7487becb/page-2.png",
+      "imageNatural": [
+        893,
+        1263
+      ],
+      "boxClass": "trim-box highlight",
+      "boxStyle": {
+        "left": "0%",
+        "top": "0%",
+        "width": "100%",
+        "height": "100%"
+      },
+      "tabCount": 5,
+      "tabStrip": {
+        "client": 778,
+        "scroll": 778
+      },
+      "activeTab": "2",
+      "exports": [
+        {
+          "text": "导出问题 CSV",
+          "width": 237,
+          "height": 48,
+          "href": "/app/records/ad9a7487becb.csv"
+        },
+        {
+          "text": "导出 Markdown",
+          "width": 237,
+          "height": 48,
+          "href": "/app/records/ad9a7487becb.md"
+        },
+        {
+          "text": "下载原始 PDF",
+          "width": 237,
+          "height": 48,
+          "href": "/app/records/ad9a7487becb/source.pdf"
+        }
+      ],
+      "viewport": [
+        1280,
+        980
+      ],
+      "docWidth": 1280
+    },
+    "page_three": {
+      "caption": "第 3 / 5 页 · 横版 0° · 297×210 mm · 框来源 TrimBox",
+      "stagePage": "3",
+      "imageSrc": "/previews/ad9a7487becb/page-3.png",
+      "imageNatural": [
+        1289,
+        919
+      ],
+      "boxClass": "trim-box highlight",
+      "boxStyle": {
+        "left": "0.99%",
+        "top": "1.39%",
+        "width": "98.02%",
+        "height": "97.22%"
+      },
+      "tabCount": 5,
+      "tabStrip": {
+        "client": 778,
+        "scroll": 778
+      },
+      "activeTab": "3",
+      "exports": [
+        {
+          "text": "导出问题 CSV",
+          "width": 237,
+          "height": 48,
+          "href": "/app/records/ad9a7487becb.csv"
+        },
+        {
+          "text": "导出 Markdown",
+          "width": 237,
+          "height": 48,
+          "href": "/app/records/ad9a7487becb.md"
+        },
+        {
+          "text": "下载原始 PDF",
+          "width": 237,
+          "height": 48,
+          "href": "/app/records/ad9a7487becb/source.pdf"
+        }
+      ],
+      "viewport": [
+        1280,
+        980
+      ],
+      "docWidth": 1280
+    },
+    "page_one": {
+      "caption": "第 1 / 5 页 · 竖版 0° · 210×297 mm · 框来源 TrimBox",
+      "stagePage": "1",
+      "imageSrc": "/previews/ad9a7487becb/page-1.png",
+      "imageNatural": [
+        919,
+        1289
+      ],
+      "boxClass": "trim-box",
+      "boxStyle": {
+        "left": "1.39%",
+        "top": "0.99%",
+        "width": "97.22%",
+        "height": "98.02%"
+      },
+      "tabCount": 5,
+      "tabStrip": {
+        "client": 778,
+        "scroll": 778
+      },
+      "activeTab": "1",
+      "exports": [
+        {
+          "text": "导出问题 CSV",
+          "width": 237,
+          "height": 48,
+          "href": "/app/records/ad9a7487becb.csv"
+        },
+        {
+          "text": "导出 Markdown",
+          "width": 237,
+          "height": 48,
+          "href": "/app/records/ad9a7487becb.md"
+        },
+        {
+          "text": "下载原始 PDF",
+          "width": 237,
+          "height": 48,
+          "href": "/app/records/ad9a7487becb/source.pdf"
+        }
+      ],
+      "viewport": [
+        1280,
+        980
+      ],
+      "docWidth": 1280
+    },
+    "page_next": {
+      "caption": "第 2 / 5 页 · 竖版 0° · 210×297 mm · 框来源 TrimBox",
+      "stagePage": "2",
+      "imageSrc": "/previews/ad9a7487becb/page-2.png",
+      "imageNatural": [
+        893,
+        1263
+      ],
+      "boxClass": "trim-box",
+      "boxStyle": {
+        "left": "0%",
+        "top": "0%",
+        "width": "100%",
+        "height": "100%"
+      },
+      "tabCount": 5,
+      "tabStrip": {
+        "client": 778,
+        "scroll": 778
+      },
+      "activeTab": "2",
+      "exports": [
+        {
+          "text": "导出问题 CSV",
+          "width": 237,
+          "height": 48,
+          "href": "/app/records/ad9a7487becb.csv"
+        },
+        {
+          "text": "导出 Markdown",
+          "width": 237,
+          "height": 48,
+          "href": "/app/records/ad9a7487becb.md"
+        },
+        {
+          "text": "下载原始 PDF",
+          "width": 237,
+          "height": 48,
+          "href": "/app/records/ad9a7487becb/source.pdf"
+        }
+      ],
+      "viewport": [
+        1280,
+        980
+      ],
+      "docWidth": 1280
+    },
+    "bad_error": "只接受 .pdf 文件；PDF 和规格仍在表单里，可直接重试。",
+    "csv": {
+      "path": "assets\\print-check-v0.1.3-report.csv",
+      "bytes": 556,
+      "sha256": "a95226fc09ec264e0251d66ad89d2d98d29d47946314e1f23a1f9db659ad1309",
+      "status": 200
+    },
+    "md": {
+      "path": "assets\\print-check-v0.1.3-report.md",
+      "bytes": 1074,
+      "sha256": "1b8d32ec4feb58ee1f1d2121dd75e01ea2220602a5aed1e71d220e81603177ac",
+      "status": 200
+    },
+    "source_pdf": {
+      "path": "assets\\print-check-v0.1.3-source.pdf",
+      "bytes": 166931,
+      "sha256": "744e5afe01d128d76a0ba8f18c325600891a377ac59f21e15756d13b5f23294a",
+      "status": 200
+    }
+  },
+  "mobile": {
+    "record_url": "http://127.0.0.1:8043/app/records/2281dcd1f4f4",
+    "record_id": "2281dcd1f4f4",
+    "busy_text": "正在读取 PDF…",
+    "retry_error": "网络中断，PDF 和规格仍在表单里；恢复网络后直接点同一按钮重试。",
+    "initial": {
+      "caption": "第 2 / 5 页 · 竖版 0° · 210×297 mm · 框来源 TrimBox",
+      "stagePage": "2",
+      "imageSrc": "/previews/2281dcd1f4f4/page-2.png",
+      "imageNatural": [
+        893,
+        1263
+      ],
+      "boxClass": "trim-box highlight",
+      "boxStyle": {
+        "left": "0%",
+        "top": "0%",
+        "width": "100%",
+        "height": "100%"
+      },
+      "tabCount": 5,
+      "tabStrip": {
+        "client": 324,
+        "scroll": 408
+      },
+      "activeTab": "2",
+      "exports": [
+        {
+          "text": "导出问题 CSV",
+          "width": 319,
+          "height": 48,
+          "href": "/app/records/2281dcd1f4f4.csv"
+        },
+        {
+          "text": "导出 Markdown",
+          "width": 319,
+          "height": 48,
+          "href": "/app/records/2281dcd1f4f4.md"
+        },
+        {
+          "text": "下载原始 PDF",
+          "width": 319,
+          "height": 48,
+          "href": "/app/records/2281dcd1f4f4/source.pdf"
+        }
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "docWidth": 390
+    },
+    "page_three": {
+      "caption": "第 3 / 5 页 · 横版 0° · 297×210 mm · 框来源 TrimBox",
+      "stagePage": "3",
+      "imageSrc": "/previews/2281dcd1f4f4/page-3.png",
+      "imageNatural": [
+        1289,
+        919
+      ],
+      "boxClass": "trim-box highlight",
+      "boxStyle": {
+        "left": "0.99%",
+        "top": "1.39%",
+        "width": "98.02%",
+        "height": "97.22%"
+      },
+      "tabCount": 5,
+      "tabStrip": {
+        "client": 324,
+        "scroll": 408
+      },
+      "activeTab": "3",
+      "exports": [
+        {
+          "text": "导出问题 CSV",
+          "width": 319,
+          "height": 48,
+          "href": "/app/records/2281dcd1f4f4.csv"
+        },
+        {
+          "text": "导出 Markdown",
+          "width": 319,
+          "height": 48,
+          "href": "/app/records/2281dcd1f4f4.md"
+        },
+        {
+          "text": "下载原始 PDF",
+          "width": 319,
+          "height": 48,
+          "href": "/app/records/2281dcd1f4f4/source.pdf"
+        }
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "docWidth": 390
+    },
+    "page_four": {
+      "caption": "第 4 / 5 页 · 竖版 0° · 210×297 mm · 框来源 TrimBox",
+      "stagePage": "4",
+      "imageSrc": "/previews/2281dcd1f4f4/page-4.png",
+      "imageNatural": [
+        919,
+        1289
+      ],
+      "boxClass": "trim-box",
+      "boxStyle": {
+        "left": "1.39%",
+        "top": "0.99%",
+        "width": "97.22%",
+        "height": "98.02%"
+      },
+      "tabCount": 5,
+      "tabStrip": {
+        "client": 324,
+        "scroll": 408
+      },
+      "activeTab": "4",
+      "exports": [
+        {
+          "text": "导出问题 CSV",
+          "width": 319,
+          "height": 48,
+          "href": "/app/records/2281dcd1f4f4.csv"
+        },
+        {
+          "text": "导出 Markdown",
+          "width": 319,
+          "height": 48,
+          "href": "/app/records/2281dcd1f4f4.md"
+        },
+        {
+          "text": "下载原始 PDF",
+          "width": 319,
+          "height": 48,
+          "href": "/app/records/2281dcd1f4f4/source.pdf"
+        }
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "docWidth": 390
+    },
+    "video": {
+      "path": "assets\\print-check-v0.1.3-flow-390.webm",
+      "bytes": 742365,
+      "sha256": "51da60a841903e6c20cd67f7eb0dcb54e8aedf475af4dd4c3fc5b659bbf0ebb6"
+    },
+    "slow_mode": "CDP Network.emulateNetworkConditions latency=900ms; first POST made offline; retry online"
+  },
+  "focus": {
+    "shots": [
+      {
+        "name": "focus-390",
+        "path": "assets\\shots\\print-check-v0.1.3-focus-390.png",
+        "bytes": 125716,
+        "sha256": "e3b6b43f52899cb030e5d13a7c19533b994a5c4c1d0e03e1365cc1ee3566d668",
+        "viewport": {
+          "width": 390,
+          "height": 520
+        }
+      }
+    ],
+    "measure": {
+      "active": "pdf",
+      "visualViewport": 520,
+      "scale": 1,
+      "dropOutline": "solid",
+      "outlineWidth": "3px"
+    }
+  },
+  "narrow": {
+    "shots": [
+      {
+        "name": "workbench-360",
+        "path": "assets\\shots\\print-check-v0.1.3-workbench-360.png",
+        "bytes": 123769,
+        "sha256": "6874092b7145d2e4054ac7d714221a0f0b6b97643304f17f4a85bd1849ad6550",
+        "viewport": {
+          "width": 360,
+          "height": 740
+        }
+      }
+    ],
+    "measure": [
+      360,
+      360,
+      330
+    ]
+  },
+  "shots": [
+    {
+      "name": "landing-1280",
+      "path": "assets\\shots\\print-check-v0.1.3-landing-1280.png",
+      "bytes": 79818,
+      "sha256": "c185ecfbf18c7c80418d24e688076af5d9183cdcd6cd5fb036f334472f3b3ffc",
+      "viewport": {
+        "width": 1280,
+        "height": 980
+      }
+    },
+    {
+      "name": "workbench-1280",
+      "path": "assets\\shots\\print-check-v0.1.3-workbench-1280.png",
+      "bytes": 139957,
+      "sha256": "c815d5723bf141431678b96524dd58ae038cef3d2dce8f49426b496b7b8925d0",
+      "viewport": {
+        "width": 1280,
+        "height": 980
+      }
+    },
+    {
+      "name": "result-1280",
+      "path": "assets\\shots\\print-check-v0.1.3-result-1280.png",
+      "bytes": 154331,
+      "sha256": "9ca2a74b3a6d6284e4236e0342b963a861671103888a53cd8c5262529e1cafa3",
+      "viewport": {
+        "width": 1280,
+        "height": 980
+      }
+    },
+    {
+      "name": "issue-p3-1280",
+      "path": "assets\\shots\\print-check-v0.1.3-issue-p3-1280.png",
+      "bytes": 143395,
+      "sha256": "53bef3eeb8e451f65f33cc4eddbe5c205a092694082fe9bcb3de192d112f2add",
+      "viewport": {
+        "width": 1280,
+        "height": 980
+      }
+    },
+    {
+      "name": "settings-1280",
+      "path": "assets\\shots\\print-check-v0.1.3-settings-1280.png",
+      "bytes": 40883,
+      "sha256": "00bb60d775f9f4c10d3e7321f7d44e4a6515437793879196fd27ae5ee820a045",
+      "viewport": {
+        "width": 1280,
+        "height": 980
+      }
+    },
+    {
+      "name": "invalid-pdf-1280",
+      "path": "assets\\shots\\print-check-v0.1.3-invalid-pdf-1280.png",
+      "bytes": 150532,
+      "sha256": "3207908f855267f61ed37728a915d9984e68dd06baee57f166c882b86d93d707",
+      "viewport": {
+        "width": 1280,
+        "height": 980
+      }
+    },
+    {
+      "name": "workbench-390",
+      "path": "assets\\shots\\print-check-v0.1.3-workbench-390.png",
+      "bytes": 117906,
+      "sha256": "5c33b0fd3eed1e2dd0c9b2cf4258d872fb63ce4a9265576a5e1f4f7a158a3e13",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "busy-slow-390",
+      "path": "assets\\shots\\print-check-v0.1.3-busy-slow-390.png",
+      "bytes": 32866,
+      "sha256": "4ecbc566166d5d1015dceb7304784648aff063e9328b1b152de239bcded5f26f",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "retry-error-390",
+      "path": "assets\\shots\\print-check-v0.1.3-retry-error-390.png",
+      "bytes": 121123,
+      "sha256": "bde6cd3c5f963722236afb1f164d75d35846c0c8b182d47df8a53338aa3c1eb2",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "retry-success-390",
+      "path": "assets\\shots\\print-check-v0.1.3-retry-success-390.png",
+      "bytes": 127824,
+      "sha256": "e687ee57f142558f2203137da5f54fec51385a9dc36357d523de53e6d2386dba",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "result-390",
+      "path": "assets\\shots\\print-check-v0.1.3-result-390.png",
+      "bytes": 127827,
+      "sha256": "6b153cb32dfa82132beb5ae2298ca6f26bce0611e2fa4f3cbf6aaebbc0d36607",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "issue-p3-view-390",
+      "path": "assets\\shots\\print-check-v0.1.3-issue-p3-view-390.png",
+      "bytes": 25495,
+      "sha256": "a7e0284cae2fd8318146bb4e51e74849aaae97df87ff321d585e7dbad98cd182",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "issue-p3-390",
+      "path": "assets\\shots\\print-check-v0.1.3-issue-p3-390.png",
+      "bytes": 123787,
+      "sha256": "f0597b97f23a401083d14fdd412f98fe6d5701cbcde038d286b75c76ed8bb0ee",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "tab-p4-390",
+      "path": "assets\\shots\\print-check-v0.1.3-tab-p4-390.png",
+      "bytes": 20738,
+      "sha256": "219cd28d14e36fa36b9503cded5db8045a43cdf2b8f5a97579655edf2e1785b8",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "focus-390",
+      "path": "assets\\shots\\print-check-v0.1.3-focus-390.png",
+      "bytes": 125716,
+      "sha256": "e3b6b43f52899cb030e5d13a7c19533b994a5c4c1d0e03e1365cc1ee3566d668",
+      "viewport": {
+        "width": 390,
+        "height": 520
+      }
+    },
+    {
+      "name": "workbench-360",
+      "path": "assets\\shots\\print-check-v0.1.3-workbench-360.png",
+      "bytes": 123769,
+      "sha256": "6874092b7145d2e4054ac7d714221a0f0b6b97643304f17f4a85bd1849ad6550",
+      "viewport": {
+        "width": 360,
+        "height": 740
+      }
+    }
+  ],
+  "shot_count": 16
+}

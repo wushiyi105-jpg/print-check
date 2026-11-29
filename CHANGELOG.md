@@ -8,6 +8,7 @@
 - 新增 `tests/test_edges.py`：90°/270° 旋转、UserUnit、缺 TrimBox/CropBox、PNG 预览；新增改规格后旧记录仍保留旧值的 Web 用例。
 - 提交改为 fetch 忙态；网络中断保留 PDF/规格，同一按钮可重试；非 PDF、加密 PDF、超限回到表单。
 - CI 增加 `mypy`、覆盖率门槛 70%、空库升级、v0.1.2 样本库升级和 `legacyv01201` 旧记录核对；migrations 支持 `PRINT_CHECK_DB`。
+- 升级 `pyproject` 后同步 `uv.lock` 的包版本；artifact 上传移到旧库检查之后，`coverage.xml` 和 `legacy-check.log` 同包。
 - 本机 27 条测试全过；16 张桌面/手机截图、390 流程录屏和交互 JSON 作为同提交证据。
 
 ## 0.1.2 · 2026-11-29

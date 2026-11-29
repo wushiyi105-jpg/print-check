@@ -1,31 +1,67 @@
-# Print Check v0.1.2 UI 证据
+# Print Check v0.1.3 UI 与异常证据
 
-服务：`http://127.0.0.1:8023`，真实上传 `static/samples/print-sample.pdf`，记录 `5d07ef6d6584`。
-浏览器：Chrome，Playwright，headless；截图均整页。
+本仓 v0.1.3 的 16 张截图、1 段 390 宽流程录屏和 1 份交互 JSON，全部由 Playwright 1.65 驱动 Microsoft Edge 158.0.4370.45（headless，`channel=msedge`），对本机 `python -m print_check web --port 8043` 实跑取得。输入是仓内真实 5 页 PDF `static/samples/print-sample.pdf`，不是静态样张。
 
-| 文件 | 尺寸 | 说明 |
-|---|---|---|
-| `assets/shots/print-check-landing-1280.png` | 1280×980 | 落地页：样例报告 5 页 2 通过 / 3 有问题，逐页结论可见 |
-| `assets/shots/print-check-workbench-1280.png` | 1280×1255 | 工作台 1280：PDF 已选、规格四项、右侧读取顺序与最近记录 |
-| `assets/shots/print-check-workbench-768.png` | 768×1786 | 工作台 768：侧栏落到主卡下方，操作按钮横排 |
-| `assets/shots/print-check-workbench-390.png` | 390×2176 | 工作台 390：规格 2 列，按钮单列，字段无截断 |
-| `assets/shots/print-check-workbench-360.png` | 360×2176 | 工作台 360：与 390 相同结构，无横向滚动 |
-| `assets/shots/print-check-result-1280.png` | 1280×1300 | 报告 1280：4 指标、逐页表、字体表、下载与问题定位 |
-| `assets/shots/print-check-result-768.png` | 768×2047 | 报告 768：表格保留列，侧栏下移 |
-| `assets/shots/print-check-result-390.png` | 390×3192 | 报告 390：逐页表和字体表转纵向卡片，每行带数据标签 |
-| `assets/shots/print-check-result-360.png` | 360×3192 | 报告 360：无横向滚动，问题句完整换行 |
-| `assets/shots/print-check-blocked-1280.png` | 1280×1314 | 异常：加密 PDF 被拒绝，顶部红框提示，未生成记录 |
-| `assets/shots/print-check-settings-390.png` | 390×920 | 模型设置 390：Base URL/模型/Key 输入完整可见 |
+- 代码提交：`a49aca32290bd91616b1397bb83d08fe3bc9d22a`；采集时 `git status --porcelain --untracked-files=no` 为空。
+- 交互记录：`assets/evidence/print-check-v0.1.3-ui.json`，15559 bytes，SHA-256 `31ae69dd5eb44ad1236de44a56b3ebb11f55a74a220e7c1cf53260b1cbbbb555`。
+- 采集时间：2026-11-30 01:22（Asia/Shanghai）；服务 `http://127.0.0.1:8043`，库 `data/evidence-v0.1.3.db`。
+- 截图视口：桌面 1280×980，手机 390×844，窄屏 360×740；整页截图的像素高度见下表。
 
-## 页面状态
+## 截图
 
-- 工作台：PDF 选择控件显示真实文件名；成品宽/高、出血、字体嵌入四项与产品规格一致。
-- 报告：状态徽标“需处理”；4 个指标；逐页表第 1/5 页“通过”，第 2/3/4 页“有问题”；字体表第 4 页 `/Helvetica /Type1` 标“否”。
-- 异常：`alert` 在表单最前，提示“加密 PDF 不能读取页框；请先解密”；表单保留已选规格。
-- 移动端：逐页表和字体表在 390/360 下为纵向卡片，`data-label` 显示“成品尺寸 / 出血 / 嵌入/字体 / 框来源 / 结论”，不依赖横向滚动。
+| 文件 | 像素 | 页面 / 状态 |
+|---|---:|---|
+| `assets/shots/print-check-v0.1.3-landing-1280.png` | 1280×980 | 落地页：真实样例报告，5 页 2 通过 / 3 有问题 |
+| `assets/shots/print-check-v0.1.3-workbench-1280.png` | 1280×1196 | 工作台：真实 PDF 已选、成品规格、读取顺序和最近记录；侧栏单列 |
+| `assets/shots/print-check-v0.1.3-result-1280.png` | 1280×2553 | 报告首屏：核验范围、问题定位、页标签、P2 实际页图与 TrimBox、几何/字体表 |
+| `assets/shots/print-check-v0.1.3-issue-p3-1280.png` | 1280×2119 | 点问题「P3 · 尺寸」后切到第 3 页横版页图，问题句与页标签同步高亮 |
+| `assets/shots/print-check-v0.1.3-settings-1280.png` | 1280×980 | 本机设置：`.shell`、双栏卡片、默认单位与模型连接入口 |
+| `assets/shots/print-check-v0.1.3-invalid-pdf-1280.png` | 1280×1326 | 上传 `v013-not-a-pdf.txt`：400 后表单仍在，顶部提示只接受 `.pdf` |
+| `assets/shots/print-check-v0.1.3-workbench-390.png` | 390×2208 | 手机工作台：规格两列、按钮单列，无横向滚动 |
+| `assets/shots/print-check-v0.1.3-busy-slow-390.png` | 390×844 | CDP 900ms 延迟下提交，按钮禁用并显示「正在读取 PDF…」 |
+| `assets/shots/print-check-v0.1.3-retry-error-390.png` | 390×2276 | 首次 POST 切离线：提示网络中断、PDF 和规格仍在表单 |
+| `assets/shots/print-check-v0.1.3-retry-success-390.png` | 390×3648 | 恢复网络后点同一按钮重试，进入完整报告 |
+| `assets/shots/print-check-v0.1.3-result-390.png` | 390×3648 | 手机完整报告：问题导航、页标签横向滚动、页图、字体卡片 |
+| `assets/shots/print-check-v0.1.3-issue-p3-view-390.png` | 390×844 | 点问题「P3 · 尺寸」后的当前视口：页图与页码说明在屏内 |
+| `assets/shots/print-check-v0.1.3-issue-p3-390.png` | 390×3438 | 同上，整页：P3 横版页图、问题高亮、几何和字体卡片 |
+| `assets/shots/print-check-v0.1.3-tab-p4-390.png` | 390×844 | 点 P4 页标签后的视口：切到竖版第 4 页，页标签高亮 |
+| `assets/shots/print-check-v0.1.3-focus-390.png` | 390×2389（视口 390×520） | 键盘展开：上传区 3px 实线焦点框；`visualViewport=520`、`scale=1` |
+| `assets/shots/print-check-v0.1.3-workbench-360.png` | 360×2389 | 360 最窄工作台：`docWidth=360`、表单宽 330，无横向滚动 |
+
+录屏：`assets/print-check-v0.1.3-flow-390.webm`，390×844，VP9，742365 bytes，SHA-256 `51da60a841903e6c20cd67f7eb0dcb54e8aedf475af4dd4c3fc5b659bbf0ebb6`；包含手机上传、CDP 900ms 忙态、断网失败、同按钮重试成功、报告和问题跳页。
+
+## 页面状态与量值
+
+- 桌面记录 `ad9a7487becb`、手机记录 `2281dcd1f4f4`，均为真实上传样例 PDF 生成。报告摘要：`5 页中 2 页通过，3 页有问题；字体问题 1 页，页面框问题 2 页。`
+- 第 2 页：竖版 0°、210×297 mm、出血 0.0 mm，TrimBox 即整页，`box_pct={left:0,top:0,width:100,height:100}`；实际页图 893×1263。
+- 第 3 页：横版 0°、297×210 mm，页图 1289×919，TrimBox 叠加约 `left 0.99% / top 1.39% / width 98.02% / height 97.22%`。
+- 页标签：桌面 5 个，条宽 778 client / 778 scroll；手机 5 个，324 client / 408 scroll，可横向滚动。
+- 导出按钮：桌面 237×48，手机 319×48；三个按钮均指向当前记录。
+- 首屏不自动调用 `scrollIntoView`，手机打开先看到摘要与问题导航；点问题、页标签、上一页/下一页后才切页。
+- 390×520 焦点：`activeElement=pdf`、`visualViewport.height=520`、`scale=1`、上传区 `outline-style=solid`、`outline-width=3px`。
+- 360 宽：`document.documentElement.clientWidth=360`、`scrollWidth=360`、表单宽 330。
+
+## 异常与慢网
+
+- 忙态：CDP `Network.emulateNetworkConditions` 设 900ms 延迟；按钮文案「正在读取 PDF…」并禁用，`finally` 恢复。
+- 断网：首次 POST 切离线，提示「网络中断，PDF 和规格仍在表单里；恢复网络后直接点同一按钮重试。」；恢复网络后同按钮重试成功。
+- 非 PDF：上传 `data/v013-not-a-pdf.txt` 返回 400，提示「只接受 .pdf 文件；PDF 和规格仍在表单里，可直接重试。」，表单保留已选文件与规格。
+- 证据库实际有 3 条记录：桌面 `ad9a7487becb`、手机重试成功 `2281dcd1f4f4`，以及手机离线首请求已在服务端落库、但浏览器未收到响应的 `5f7b1191ff20`。第三条是断网重试的副产物，截图与 JSON 未引用；不把它当作独立用户流程。
+
+## 导出件
+
+- CSV：`assets/print-check-v0.1.3-report.csv`，556 bytes，SHA-256 `a95226fc09ec264e0251d66ad89d2d98d29d47946314e1f23a1f9db659ad1309`；逐页含方向、旋转、UserUnit、出血、框来源和问题句。
+- Markdown：`assets/print-check-v0.1.3-report.md`，1074 bytes，SHA-256 `1b8d32ec4feb58ee1f1d2121dd75e01ea2220602a5aed1e71d220e81603177ac`。
+- 原始 PDF：`assets/print-check-v0.1.3-source.pdf`，166931 bytes，SHA-256 `744e5afe01d128d76a0ba8f18c325600891a377ac59f21e15756d13b5f23294a`，与仓内样例逐字节一致。
 
 ## 视觉检查
 
-- 无文字被裁切；`ArialMT`、`/Helvetica`、`Type1`、`297.0×210.0 mm` 在 360 宽完整显示。
-- 4 指标在 1280 为 4 列，768/390/360 为 2 列。
-- 页面只用真实报告数据与真实样例 PDF，无占位图。
+- 桌面结果侧栏已从被全局三列 grid 覆盖的状态改回单列；导出按钮、文件信息、逐页明细不再一字一行。
+- 手机字体表转为卡片，`data-label` 显示「字体 / 类型 / 嵌入」，360/390 宽无横向滚动。
+- 页图标注明确写明「实际 PDF 的本机渲染；彩色框是按 MediaBox 与 TrimBox 的坐标叠加，不是另画的示意图」。
+
+## 边界
+
+- 手机、键盘和弱网均为 Playwright + Edge + CDP 模拟，不是真机人工试用或真实运营商网络。
+- 真实用户 0、真实模型 Key 0；不宣称 UI 24/30 或 85/100 已签收。
+- 本机无 Docker；本仓本轮不新增 Docker 声明。
