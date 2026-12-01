@@ -81,4 +81,4 @@ CI 对每次 push 跑 ruff、mypy、pytest（JUnit + coverage）、空库升级�
 
 ## 作者
 
-罗之之 · GitHub [@wushiyi105-jpg](https://github.com/wushiyi105-jpg) · 15071889700
+Victoria Parrett · 邮箱 VictoriaParrett@outlook.com
