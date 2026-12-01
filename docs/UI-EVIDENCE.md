@@ -4,8 +4,8 @@
 
 用 Playwright 1.65 驱动 Microsoft Edge 158（headless，`channel=msedge`），在 `127.0.0.1:8045` 起本地转发代理，把第一次 `POST /app/run` 完整转给后端 `127.0.0.1:8044`；后端返回 303 并落库后，代理直接断开浏览器连接，模拟「服务端已落库、响应丢失」。随后同一页面、同一表单直接再点一次，浏览器仍带原 `request_id`。
 
-- 代码基线：`4c279a7d0823ea9ed651a680ca18fe3fdc3e9cef` 之后的 v0.1.4 工作树；采集时 `git status --porcelain --untracked-files=no` 为空。
-- 交互记录：`assets/evidence/print-check-v0.1.4-idempotency.json`，4524 bytes，SHA-256 `d1b4c0bc0c1287b4850d58c7eb5b019b3ad30a8b41b8ed517b69ab632c0cbdd1`。
+- 代码提交：`b23979c159405efd97b96752ad3390addef564b7`（采集时是同一份 v0.1.4 工作树，提交后回填）。
+- 交互记录：`assets/evidence/print-check-v0.1.4-idempotency.json`，4524 bytes，SHA-256 `fb81fbe3617b5cfa33638e6aecf3799c0e9dc6c3b4014784f78a38ab71ecc69b`。
 - 输入：仓内真实 5 页 PDF `static/samples/print-sample.pdf`，166931 bytes，SHA-256 `744e5afe01d128d76a0ba8f18c325600891a377ac59f21e15756d13b5f23294a`。
 - 数据库：`data/print-check-v014-evidence.db`；采集结束只有 2 条记录，分别对应桌面和手机两个新的 `request_id`。
 
@@ -19,8 +19,8 @@
 
 实测值：
 
-- 桌面 `request_id=95d0441fcea67b833d487c9a860b6dd0`，`record_id=68cf2068652a`；记录数 `0 → 1 → 1`（首次落库后 / 同页重试后），首次后端响应 303，重试返回 `?reused=1`。
-- 手机 `request_id=59887f2f69b51f4271f8d50fbb714b3a`，`record_id=963234f39f12`；记录数 `1 → 2 → 2`，首次后端响应 303，重试返回 `?reused=1`。
+- 桌面 `request_id=46ef8504e196ff08159afeadce980797`，`record_id=5343d580513b`；记录数 `0 → 1 → 1`（首次落库后 / 同页重试后），首次后端响应 303，重试返回 `?reused=1`。
+- 手机 `request_id=14935e146336c23b696891af715dadbd`，`record_id=c036cde77055`；记录数 `1 → 2 → 2`，首次后端响应 303，重试返回 `?reused=1`。
 - 两次重试的页图均返回 200、PNG 魔数 `89504e470d0a1a0a`，page-1.png 15696 bytes。
 - 桌面/手机在错误态和复用态 `clientWidth == scrollWidth`（1280/1280、390/390），没有横向溢出。
 - 提示原文：「这次提交命中了同一份上传的稳定请求标识，已直接复用第一次生成的报告和页图，没有新增重复记录。」
