@@ -23,6 +23,7 @@
         <p>不做页面截图识别：直接读 PDF 的 MediaBox、CropBox、TrimBox、BleedBox、/Rotate、/UserUnit，以及字体对象有没有 FontFile。问题写到页码。</p>
       </div>
       <form method="post" action="/app/run" enctype="multipart/form-data" class="print-form" id="printForm">
+        <input type="hidden" name="request_id" value="{{ request_id }}">
         <label class="pdf-drop">
           <input type="file" name="pdf" accept="application/pdf,.pdf" required>
           <span class="pdf-icon">PDF</span>
@@ -48,6 +49,7 @@
           <a class="btn ghost" href="/app/records">查看历史报告</a>
         </div>
         <p class="fine">样例 5 页：2 页通过，3 页分别暴露出血不足、成品尺寸不符、字体未嵌入。所有结论都能回到具体页。</p>
+        <p class="fine">网络中断后在同一页直接重试，会复用已生成的那份报告；回到工作台再提交才会新建一单。</p>
       </form>
     </section>
 

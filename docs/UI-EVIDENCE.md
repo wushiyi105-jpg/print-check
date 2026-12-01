@@ -1,4 +1,33 @@
-# Print Check v0.1.3 UI 与异常证据
+# Print Check UI 与异常证据
+
+## v0.1.4 重试幂等（2026-12-01）
+
+用 Playwright 1.65 驱动 Microsoft Edge 158（headless，`channel=msedge`），在 `127.0.0.1:8045` 起本地转发代理，把第一次 `POST /app/run` 完整转给后端 `127.0.0.1:8044`；后端返回 303 并落库后，代理直接断开浏览器连接，模拟「服务端已落库、响应丢失」。随后同一页面、同一表单直接再点一次，浏览器仍带原 `request_id`。
+
+- 代码基线：`4c279a7d0823ea9ed651a680ca18fe3fdc3e9cef` 之后的 v0.1.4 工作树；采集时 `git status --porcelain --untracked-files=no` 为空。
+- 交互记录：`assets/evidence/print-check-v0.1.4-idempotency.json`，4524 bytes，SHA-256 `d1b4c0bc0c1287b4850d58c7eb5b019b3ad30a8b41b8ed517b69ab632c0cbdd1`。
+- 输入：仓内真实 5 页 PDF `static/samples/print-sample.pdf`，166931 bytes，SHA-256 `744e5afe01d128d76a0ba8f18c325600891a377ac59f21e15756d13b5f23294a`。
+- 数据库：`data/print-check-v014-evidence.db`；采集结束只有 2 条记录，分别对应桌面和手机两个新的 `request_id`。
+
+| 文件 | 像素 | 状态 |
+|---|---:|---|
+| `assets/shots/print-check-v0.1.4-desktop-1280-response-lost.png` | 1280×1294 | 桌面第一次 POST 已落库但响应被断开；表单保留 PDF/规格，显示「网络中断」 |
+| `assets/shots/print-check-v0.1.4-desktop-1280-reused.png` | 1280×900 | 同页重试命中同一记录；蓝色提示「没有新增重复记录」，报告可打开 |
+| `assets/shots/print-check-v0.1.4-mobile-390-response-lost.png` | 390×2341 | 手机 390 响应丢失态，表单与文件仍在 |
+| `assets/shots/print-check-v0.1.4-mobile-390-reused.png` | 390×844 | 手机同页重试命中已生成报告，提示单列可见 |
+| `assets/shots/print-check-v0.1.4-records-once.png` | 1280×900 | 记录列表：两个请求标识对应 2 条记录；每个标识各重试一次，没有多出记录 |
+
+实测值：
+
+- 桌面 `request_id=95d0441fcea67b833d487c9a860b6dd0`，`record_id=68cf2068652a`；记录数 `0 → 1 → 1`（首次落库后 / 同页重试后），首次后端响应 303，重试返回 `?reused=1`。
+- 手机 `request_id=59887f2f69b51f4271f8d50fbb714b3a`，`record_id=963234f39f12`；记录数 `1 → 2 → 2`，首次后端响应 303，重试返回 `?reused=1`。
+- 两次重试的页图均返回 200、PNG 魔数 `89504e470d0a1a0a`，page-1.png 15696 bytes。
+- 桌面/手机在错误态和复用态 `clientWidth == scrollWidth`（1280/1280、390/390），没有横向溢出。
+- 提示原文：「这次提交命中了同一份上传的稳定请求标识，已直接复用第一次生成的报告和页图，没有新增重复记录。」
+
+v0.1.3 曾出现「首次离线请求已落库、恢复网络后重试又建一条」的 3 条记录；本版用稳定 `request_id` 修掉这条路径，`assets/evidence/print-check-v0.1.4-idempotency.json` 的 `counts` 和 `checks` 是复算依据。
+
+## v0.1.3 历史证据（2026-11-30）
 
 本仓 v0.1.3 的 16 张截图、1 段 390 宽流程录屏和 1 份交互 JSON，全部由 Playwright 1.65 驱动 Microsoft Edge 158.0.4370.45（headless，`channel=msedge`），对本机 `python -m print_check web --port 8043` 实跑取得。输入是仓内真实 5 页 PDF `static/samples/print-sample.pdf`，不是静态样张。
 

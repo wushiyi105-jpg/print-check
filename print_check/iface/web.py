@@ -2,7 +2,13 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
+import json
+import re
+import secrets
+import shutil
+import threading
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -11,6 +17,7 @@ from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from sqlalchemy.exc import IntegrityError
 
 from print_check.adapters.db import init_db, store
 from print_check.adapters.model_api import OpenAICompatibleClient
@@ -31,6 +38,9 @@ settings_store = SettingsStore(SETTINGS_PATH)
 TEMPLATES = Jinja2Templates(directory=str(ROOT / "templates"))
 TEMPLATES.env.globals["p"] = PRODUCT
 MAX_PDF = 25 * 1024 * 1024
+REQUEST_ID_RE = re.compile(r"^[0-9a-f]{32}$")
+# 本地单机只有一个 uvicorn 进程；锁把同一请求的检查、落库串起来，跨进程再由主键唯一约束兜底。
+RUN_LOCK = threading.Lock()
 
 app = FastAPI(title=PRODUCT["name"])
 app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
@@ -83,10 +93,11 @@ def workbench(request: Request):
             vals.update(rec["fields"])
     return TEMPLATES.TemplateResponse(request, "index.html", {
         "values": vals, "records": store.list("print-check", 6), "draft": draft, "error": None,
+        "request_id": secrets.token_hex(16),
     })
 
 
-async def _save_pdf(upload: UploadFile | None) -> tuple[Path, str]:
+async def _read_pdf(upload: UploadFile | None) -> tuple[bytes, str]:
     if upload is None or not getattr(upload, "filename", ""):
         raise DomainError("请上传 PDF 文件")
     name = Path(upload.filename or "file.pdf").name
@@ -97,9 +108,35 @@ async def _save_pdf(upload: UploadFile | None) -> tuple[Path, str]:
         raise DomainError("PDF 超过 25 MB 限制")
     if raw[:4] != b"%PDF":
         raise DomainError("文件头不是 PDF")
-    target = UPLOAD_DIR / f"{uuid4().hex[:12]}.pdf"
-    target.write_bytes(raw)
-    return target, name
+    return raw, name
+
+
+def _record_id(request_id: str) -> str:
+    """同一次页面提交得到同一个记录 ID；回到工作台会拿到新的 token。"""
+    return hashlib.sha256(f"print-check:{request_id}".encode()).hexdigest()[:12]
+
+
+def _request_fingerprint(raw: bytes, values: dict[str, str]) -> str:
+    payload = json.dumps(values, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(raw + b"\0" + payload).hexdigest()
+
+
+def _record_fingerprint(rec: dict[str, Any]) -> str:
+    return str((rec.get("result", {}).get("meta") or {}).get("request_fingerprint", ""))
+
+
+def _form_error(request: Request, values: dict[str, str], message: str, request_id: str,
+                status_code: int = 400) -> HTMLResponse:
+    return TEMPLATES.TemplateResponse(request, "index.html", {
+        "values": values, "records": store.list("print-check", 6), "draft": None,
+        "error": message, "request_id": request_id,
+    }, status_code=status_code)
+
+
+def _cleanup(record_id: str, path: Path | None) -> None:
+    if path is not None:
+        path.unlink(missing_ok=True)
+    shutil.rmtree(service.PREVIEW_ROOT / record_id, ignore_errors=True)
 
 
 @app.post("/app/run")
@@ -108,19 +145,47 @@ async def run_product(request: Request,
                       trim_w: str = Form("210"),
                       trim_h: str = Form("297"),
                       bleed: str = Form("3"),
-                      font_required: str = Form("")):
+                      font_required: str = Form(""),
+                      request_id: str = Form("")):
     values = {"trim_w": trim_w, "trim_h": trim_h, "bleed": bleed, "font_required": font_required}
+    token = request_id if REQUEST_ID_RE.fullmatch(request_id) else secrets.token_hex(16)
+    record_id = _record_id(token)
     path: Path | None = None
     try:
-        path, name = await _save_pdf(pdf)
-        data = service.check(path, values, name)
-        store.save("print-check", data["status"], data["fields"], data["result"], data["id"])
+        raw, name = await _read_pdf(pdf)
+        fingerprint = _request_fingerprint(raw, values)
+        with RUN_LOCK:
+            existing = store.get(record_id)
+            if existing is not None:
+                if _record_fingerprint(existing) == fingerprint:
+                    return RedirectResponse(f"/app/records/{record_id}?reused=1", status_code=303)
+                return _form_error(
+                    request, values,
+                    "这次提交的标识已经用于另一份文件或规格；请回到工作台重新开始，不会覆盖旧报告。",
+                    secrets.token_hex(16), status_code=409,
+                )
+            path = UPLOAD_DIR / f"{record_id}.pdf"
+            path.write_bytes(raw)
+            data = service.check(path, values, name, record_id=record_id)
+            data["result"].setdefault("meta", {})["request_id"] = token
+            data["result"]["meta"]["request_fingerprint"] = fingerprint
+            try:
+                store.save("print-check", data["status"], data["fields"], data["result"], data["id"])
+            except IntegrityError:
+                # 跨进程同时提交同一 token：另一个进程已经落库，直接复用它。
+                existing = store.get(record_id)
+                if existing is not None and _record_fingerprint(existing) == fingerprint:
+                    return RedirectResponse(f"/app/records/{record_id}?reused=1", status_code=303)
+                _cleanup(record_id, path)
+                return _form_error(
+                    request, values,
+                    "这次提交的标识已经用于另一份文件或规格；请回到工作台重新开始。",
+                    secrets.token_hex(16), status_code=409,
+                )
     except (DomainError, service.PdfError) as exc:
         if path and path.exists():
             path.unlink(missing_ok=True)
-        return TEMPLATES.TemplateResponse(request, "index.html", {
-            "values": values, "records": store.list("print-check", 6), "draft": None, "error": str(exc),
-        }, status_code=400)
+        return _form_error(request, values, str(exc), token)
     return RedirectResponse(f"/app/records/{data['id']}", status_code=303)
 
 
@@ -195,7 +260,10 @@ def record_detail(request: Request, record_id: str):
     if rec is None:
         return PlainTextResponse("记录不存在", status_code=404)
     template = "print_record.html" if rec["result"].get("meta") else "record.html"
-    return TEMPLATES.TemplateResponse(request, template, {"rec": rec})
+    return TEMPLATES.TemplateResponse(request, template, {
+        "rec": rec,
+        "reused": request.query_params.get("reused") == "1",
+    })
 
 
 def _markdown(rec: dict[str, Any]) -> str:

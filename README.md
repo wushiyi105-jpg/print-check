@@ -22,6 +22,7 @@ Print Check 面向送印厂前的那一刻：上传真实 PDF，填成品宽、�
 - **实际页预览**：用 `pypdfium2` 把 PDF 每页渲染成 PNG，存 `data/previews/<记录 ID>/page-N.png`；页面上的框按 MediaBox 与 TrimBox 坐标换算成百分比叠加，不是另画的示意图。
 - **旧记录不被新规格覆盖**：每条记录独立保存当时的规格、页图和差异；改成品尺寸后再回看旧记录，旧值仍在。
 - **失败可恢复**：非 PDF、加密 PDF、超过 25 MB / 100 页会回到表单并说明原因；预览生成失败清理本次上传和预览副本；手机断网后 PDF 和规格保留，同一按钮可重试。
+- **重试不重复建单**：工作台每次新建检查带一个稳定请求标识；首次已落库但响应丢失时，同一页面重试会回到同一份报告和页图，不新增记录。换文件/规格复用旧标识返回 409；回到工作台或点「再跑一单」才生成新标识。
 
 ## 页面与产物
 
@@ -59,7 +60,7 @@ uv run alembic upgrade head
 uv run python scripts/check_legacy_db.py
 ```
 
-CI 对每次 push 跑 ruff、mypy、pytest（JUnit + coverage）、空库升级和 v0.1.2 样本库升级；旧库记录 `legacyv01201` 在升级后仍保留原规格、摘要和导出内容。当前本机 27 条测试全过，覆盖率见 CI / `coverage.xml`。
+CI 对每次 push 跑 ruff、mypy、pytest（JUnit + coverage）、空库升级和 v0.1.2 样本库升级；旧库记录 `legacyv01201` 在升级后仍保留原规格、摘要和导出内容。当前本机 30 条测试全过，coverage 75.62%，覆盖率见 CI / `coverage.xml`。
 
 ## 已知边界
 
@@ -71,13 +72,13 @@ CI 对每次 push 跑 ruff、mypy、pytest（JUnit + coverage）、空库升级�
 
 ## 界面证据
 
-![桌面报告：问题导航 + 实际页图 + TrimBox](assets/shots/print-check-v0.1.3-result-1280.png)
+![桌面：响应丢失后同页重试命中已有报告](assets/shots/print-check-v0.1.4-desktop-1280-reused.png)
 
-![手机问题跳页：第 3 页横版](assets/shots/print-check-v0.1.3-issue-p3-view-390.png)
+![手机：同一请求标识复用报告，没有新增重复记录](assets/shots/print-check-v0.1.4-mobile-390-reused.png)
 
-![手机慢网忙态：正在读取 PDF…](assets/shots/print-check-v0.1.3-busy-slow-390.png)
+![记录列表：两个新请求标识对应两条记录，单次重试不重复建单](assets/shots/print-check-v0.1.4-records-once.png)
 
-16 张 1280 / 390 / 360 截图、390×844 流程录屏、交互 JSON 和导出件在 `assets/` 与 `assets/evidence/print-check-v0.1.3-ui.json`；逐项说明见 `docs/UI-EVIDENCE.md`。
+5 张 1280 / 390 截图、交互 JSON 和真实 PDF 在 `assets/` 与 `assets/evidence/print-check-v0.1.4-idempotency.json`；逐项说明见 `docs/UI-EVIDENCE.md`，v0.1.3 的 16 张历史截图保留。
 
 ## 作者
 

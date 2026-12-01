@@ -1,0 +1,37 @@
+..............................                                           [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\agent-portfolio\_new24\print-check\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: D:\agent-portfolio\_new24\print-check\assets\evidence\print-check-v0.1.4-pytest.xml -
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.14.9-final-0 _______________
+
+Name                                  Stmts   Miss  Cover   Missing
+-------------------------------------------------------------------
+print_check\__init__.py                   0      0   100%
+print_check\__main__.py                  27     27     0%   2-39
+print_check\adapters\__init__.py          0      0   100%
+print_check\adapters\db.py               41      0   100%
+print_check\adapters\model_api.py        58     42    28%   19-22, 25-28, 31-52, 55-73, 76
+print_check\adapters\pdf.py             176     33    81%   26-27, 29, 52-57, 78, 81, 84, 95-96, 99-106, 131-132, 140, 158-159, 174, 185, 223-224, 241-242
+print_check\app\__init__.py               0      0   100%
+print_check\app\assistant.py             42     12    71%   18-22, 27, 49-51, 53-55
+print_check\app\service.py               34      5    85%   37-39, 61-62
+print_check\domain\__init__.py            0      0   100%
+print_check\domain\_base.py              26      3    88%   16, 19, 22
+print_check\domain\engine.py            112      9    92%   27-28, 62, 156, 160-161, 164, 170-171
+print_check\domain\reconcile.py          10      4    60%   11-14
+print_check\iface\__init__.py             0      0   100%
+print_check\iface\config.py               2      0   100%
+print_check\iface\settings_store.py     133     39    71%   18, 36, 38, 45-46, 49-50, 59-60, 67-68, 70, 80-81, 88-94, 105-108, 126-133, 161-166
+print_check\iface\web.py                252     49    81%   56, 60, 109, 111, 138-140, 175-181, 196, 203, 212, 215-220, 229, 232, 239, 242, 252-256, 263, 286, 319-320, 336-346, 351-352, 357
+print_check\ports\__init__.py             0      0   100%
+print_check\ports\model_client.py        11      0   100%
+print_check\ports\store.py                3      3     0%   2-7
+-------------------------------------------------------------------
+TOTAL                                   927    226    76%
+Coverage XML written to file assets/evidence/print-check-v0.1.4-coverage.xml
+Required test coverage of 70% reached. Total coverage: 75.62%

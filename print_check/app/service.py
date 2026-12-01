@@ -25,10 +25,11 @@ def sample_result() -> dict[str, Any]:
     return audit(raw, parse_profile(DEFAULT_PROFILE))
 
 
-def check(pdf_path: Path, profile_fields: dict[str, Any], source_name: str) -> dict[str, Any]:
+def check(pdf_path: Path, profile_fields: dict[str, Any], source_name: str,
+          record_id: str | None = None) -> dict[str, Any]:
     profile = parse_profile(profile_fields)
     raw = read_pdf(pdf_path)
-    record_id = uuid4().hex[:12]
+    record_id = record_id or uuid4().hex[:12]
     preview_dir = PREVIEW_ROOT / record_id
     try:
         rendered = render_pages(pdf_path, raw["pages"], preview_dir)

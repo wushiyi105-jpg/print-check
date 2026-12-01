@@ -1,0 +1,132 @@
+{
+  "version": "0.1.4",
+  "captured_at": "2026-12-01T22:58:14+08:00",
+  "code_sha": "4c279a7d0823ea9ed651a680ca18fe3fdc3e9cef",
+  "base_url": "http://127.0.0.1:8045",
+  "backend": "http://127.0.0.1:8044",
+  "db": "D:\\agent-portfolio\\_new24\\print-check\\data\\print-check-v014-evidence.db",
+  "proxy": "第一次 POST /app/run 转发到后端并读取 303 后断开浏览器连接，模拟响应丢失",
+  "sample": {
+    "path": "D:\\agent-portfolio\\_new24\\print-check\\static\\samples\\print-sample.pdf",
+    "bytes": 166931,
+    "sha256": "744e5afe01d128d76a0ba8f18c325600891a377ac59f21e15756d13b5f23294a"
+  },
+  "desktop": {
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "request_id": "46ef8504e196ff08159afeadce980797",
+    "record_id": "5343d580513b",
+    "first_response_status": 303,
+    "error_text": "网络中断，PDF 和规格仍在表单里；恢复网络后直接点同一按钮重试。",
+    "reused_text": "这次提交命中了同一份上传的稳定请求标识，已直接复用第一次生成的报告和页图，没有新增重复记录。",
+    "counts": {
+      "before": 0,
+      "after_lost_response": 1,
+      "after_retry": 1
+    },
+    "dimensions": {
+      "error": {
+        "clientWidth": 1280,
+        "scrollWidth": 1280,
+        "bodyScrollWidth": 1280
+      },
+      "reused": {
+        "clientWidth": 1280,
+        "scrollWidth": 1280,
+        "bodyScrollWidth": 1280
+      }
+    },
+    "preview": {
+      "status": 200,
+      "bytes": 15696,
+      "png": "89504e470d0a1a0a"
+    },
+    "screenshots": [
+      "assets/shots/print-check-v0.1.4-desktop-1280-response-lost.png",
+      "assets/shots/print-check-v0.1.4-desktop-1280-reused.png"
+    ]
+  },
+  "mobile": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "request_id": "14935e146336c23b696891af715dadbd",
+    "record_id": "c036cde77055",
+    "first_response_status": 303,
+    "error_text": "网络中断，PDF 和规格仍在表单里；恢复网络后直接点同一按钮重试。",
+    "reused_text": "这次提交命中了同一份上传的稳定请求标识，已直接复用第一次生成的报告和页图，没有新增重复记录。",
+    "counts": {
+      "before": 1,
+      "after_lost_response": 2,
+      "after_retry": 2
+    },
+    "dimensions": {
+      "error": {
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "bodyScrollWidth": 390
+      },
+      "reused": {
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "bodyScrollWidth": 390
+      }
+    },
+    "preview": {
+      "status": 200,
+      "bytes": 15696,
+      "png": "89504e470d0a1a0a"
+    },
+    "screenshots": [
+      "assets/shots/print-check-v0.1.4-mobile-390-response-lost.png",
+      "assets/shots/print-check-v0.1.4-mobile-390-reused.png"
+    ]
+  },
+  "records": [
+    {
+      "id": "5343d580513b",
+      "status": "partial",
+      "summary": "5 页中 2 页通过，3 页有问题；字体问题 1 页，页面框问题 2 页。",
+      "pdf_name": "print-sample.pdf",
+      "request_id": "46ef8504e196ff08159afeadce980797",
+      "request_fingerprint": "8022fcda382a64302f7ae165403e635aac0dfa65a4a50d68471e36225b1665df",
+      "created_at": "2026-12-01 14:58:11.345544"
+    },
+    {
+      "id": "c036cde77055",
+      "status": "partial",
+      "summary": "5 页中 2 页通过，3 页有问题；字体问题 1 页，页面框问题 2 页。",
+      "pdf_name": "print-sample.pdf",
+      "request_id": "14935e146336c23b696891af715dadbd",
+      "request_fingerprint": "8022fcda382a64302f7ae165403e635aac0dfa65a4a50d68471e36225b1665df",
+      "created_at": "2026-12-01 14:58:13.005184"
+    }
+  ],
+  "record_count": 2,
+  "records_page": {
+    "record_links": 2,
+    "has_two_records": true,
+    "dimensions": {
+      "clientWidth": 1280,
+      "scrollWidth": 1280,
+      "bodyScrollWidth": 1280
+    },
+    "screenshot": "assets/shots/print-check-v0.1.4-records-once.png"
+  },
+  "checks": {
+    "desktop_one_record_after_lost_response": true,
+    "desktop_one_record_after_retry": true,
+    "mobile_two_records_after_lost_response": true,
+    "mobile_two_records_after_retry": true,
+    "total_two_records_for_two_tokens": true,
+    "record_ids_distinct": true,
+    "first_responses_are_303": true,
+    "desktop_preview_png": true,
+    "mobile_preview_png": true,
+    "no_horizontal_overflow": true,
+    "reused_notice_visible": true
+  }
+}

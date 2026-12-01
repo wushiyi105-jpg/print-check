@@ -15,6 +15,12 @@
     <span class="status-badge {{ 'draft' if rec.result.status != 'ok' else 'ok' }}">{{ '需处理' if rec.result.status != 'ok' else '全部通过' }}</span>
   </header>
 
+  {% if reused %}
+  <div class="notice ok" role="status">
+    这次提交命中了同一份上传的稳定请求标识，已直接复用第一次生成的报告和页图，没有新增重复记录。
+  </div>
+  {% endif %}
+
   <section class="proof-band">
     <div class="proof-band-main">
       <span class="eyebrow">核验范围</span>
