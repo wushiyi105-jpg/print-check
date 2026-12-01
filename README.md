@@ -78,7 +78,7 @@ CI 对每次 push 跑 ruff、mypy、pytest（JUnit + coverage）、空库升级�
 
 ![记录列表：两个新请求标识对应两条记录，单次重试不重复建单](assets/shots/print-check-v0.1.4-records-once.png)
 
-5 张 1280 / 390 截图、交互 JSON 和真实 PDF 在 `assets/` 与 `assets/evidence/print-check-v0.1.4-idempotency.json`；逐项说明见 `docs/UI-EVIDENCE.md`，v0.1.3 的 16 张历史截图保留。
+5 张 1280 / 390 截图、交互 JSON 和真实 PDF 在 `assets/` 与 `assets/evidence/print-check-v0.1.4-idempotency.json`；逐项说明见 `docs/UI-EVIDENCE.md`，本版命令与 CI 记录见 `docs/V0.1.4-VERIFICATION.md`，v0.1.3 的 16 张历史截图保留。
 
 ## 作者
 
