@@ -9,6 +9,7 @@ import re
 import secrets
 import shutil
 import threading
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -23,10 +24,12 @@ from print_check.adapters.db import init_db, store
 from print_check.adapters.model_api import OpenAICompatibleClient
 from print_check.app import service
 from print_check.app.assistant import generate_draft
+from print_check.app.review import MAX_TEXT, ReviewError, review_markdown, run_review
 from print_check.domain.reconcile import DomainError
 from print_check.iface.config import PRODUCT
 from print_check.iface.settings_store import SettingsError, SettingsStore
 from print_check.ports.model_client import ModelClient, ModelError
+from print_check.ports.store import RevisionConflict
 
 ROOT = Path(__file__).resolve().parents[2]
 SETTINGS_PATH = ROOT / "data" / "settings.json"
@@ -53,6 +56,20 @@ def load_settings() -> dict[str, Any]:
 
 def save_settings(display_name: str, unit: str) -> None:
     settings_store.save_profile(display_name, unit)
+
+
+def _get_record(record_id: str) -> dict[str, Any] | None:
+    return store.get(record_id)
+
+
+def _review_view(
+    request: Request, record: dict[str, Any] | None, review: dict[str, Any] | None,
+    error: str = "", saved: bool = False, status_code: int = 200,
+) -> HTMLResponse:
+    return TEMPLATES.TemplateResponse(request, "review.html", {
+        "rec": record, "review": review, "ai": settings_store.ai_view(),
+        "error": error, "saved": saved,
+    }, status_code=status_code)
 
 
 def build_model_client(config: dict[str, str]) -> ModelClient:
@@ -264,6 +281,90 @@ def record_detail(request: Request, record_id: str):
         "rec": rec,
         "reused": request.query_params.get("reused") == "1",
     })
+
+
+@app.get("/app/records/{record_id}/review", response_class=HTMLResponse)
+def review_page(request: Request, record_id: str):
+    rec = _get_record(record_id)
+    if rec is None:
+        return PlainTextResponse("记录不存在", status_code=404)
+    return _review_view(request, rec, None)
+
+
+@app.post("/app/records/{record_id}/review")
+def review_record(request: Request, record_id: str, confirm_send: str = Form("")):
+    rec = _get_record(record_id)
+    if rec is None:
+        return PlainTextResponse("记录不存在", status_code=404)
+    if confirm_send != "1":
+        return _review_view(request, rec, None, error="请先勾选确认发送范围，再让模型复核。", status_code=400)
+    config = settings_store.ai_config()
+    if config is None:
+        return _review_view(
+            request, rec, None,
+            error="尚未保存完整的 Base URL、模型名和 Key；请先到模型设置，或继续手工核对。",
+        )
+    try:
+        review = run_review(rec, build_model_client(config), model_label=config["model"])
+    except (ModelError, ReviewError, SettingsError) as exc:
+        message = exc.message if isinstance(exc, ModelError) else str(exc)
+        return _review_view(request, rec, None, error=message, status_code=400)
+    review_id = uuid4().hex[:12]
+    store.save("print-review", "draft", {"source_record_id": record_id, "revision": 1}, review, review_id)
+    return RedirectResponse(f"/app/reviews/{review_id}", status_code=303)
+
+
+@app.get("/app/reviews/{review_id}.md", response_class=PlainTextResponse)
+def review_export_md(review_id: str):
+    review = store.get(review_id)
+    if review is None or review["kind"] != "print-review":
+        return PlainTextResponse("AI 复核记录不存在", status_code=404)
+    return PlainTextResponse(
+        review_markdown(review),
+        media_type="text/markdown; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{review_id}.md"'},
+    )
+
+
+@app.get("/app/reviews/{review_id}", response_class=HTMLResponse)
+def review_detail(request: Request, review_id: str, saved: int = 0):
+    review = store.get(review_id)
+    if review is None or review["kind"] != "print-review":
+        return PlainTextResponse("找不到这份 AI 复核。", status_code=404)
+    rec = _get_record(str(review["result"].get("source_record_id", "")))
+    if rec is None:
+        return PlainTextResponse("原记录不存在。", status_code=404)
+    return _review_view(request, rec, review, saved=bool(saved))
+
+
+@app.post("/app/reviews/{review_id}/memo")
+def review_save_memo(
+    request: Request, review_id: str, memo_body: str = Form(""), expected_revision: int = Form(...),
+):
+    review = store.get(review_id)
+    if review is None or review["kind"] != "print-review":
+        return PlainTextResponse("找不到这份 AI 复核。", status_code=404)
+    body = memo_body.strip()
+    if not body:
+        return _review_view(request, None, review, error="处置说明不能为空。", status_code=400)
+    result = review["result"]
+    result["memo"]["body"] = body[:MAX_TEXT]
+    result["memo"]["edited_at"] = datetime.now(timezone.utc).isoformat()
+    result["revision"] = int(result.get("revision", 1)) + 1
+    try:
+        store.update_review(review_id, expected_revision, review["fields"], result)
+    except RevisionConflict as exc:
+        current = store.get(review_id)
+        if current is None:
+            return PlainTextResponse("找不到这份 AI 复核。", status_code=404)
+        rec = _get_record(str(current["result"].get("source_record_id", "")))
+        current["result"]["memo"]["body"] = body[:MAX_TEXT]
+        return _review_view(
+            request, rec, current,
+            error=f"{exc}；你刚才的编辑已保留，可直接再次保存。",
+            status_code=409,
+        )
+    return RedirectResponse(f"/app/reviews/{review_id}?saved=1", status_code=303)
 
 
 def _markdown(rec: dict[str, Any]) -> str:

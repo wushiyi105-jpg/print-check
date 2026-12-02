@@ -1,6 +1,6 @@
 [project]
 name = "print-check"
-version = "0.1.4"
+version = "0.1.5"
 description = "逐页读取 PDF 页框、方向、UserUnit 与字体嵌入，把印前问题定位到具体页。"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -30,6 +30,7 @@ dev = [
     "reportlab>=4,<5",
     "mypy>=1.10,<2",
     "pytest-cov>=5,<7",
+    "playwright>=1.47,<2",
 ]
 
 [build-system]

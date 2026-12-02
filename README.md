@@ -60,7 +60,7 @@ uv run alembic upgrade head
 uv run python scripts/check_legacy_db.py
 ```
 
-CI 对每次 push 跑 ruff、mypy、pytest（JUnit + coverage）、空库升级和 v0.1.2 样本库升级；旧库记录 `legacyv01201` 在升级后仍保留原规格、摘要和导出内容。当前本机 30 条测试全过，coverage 75.62%，覆盖率见 CI / `coverage.xml`。
+CI 对每次 push 跑 ruff、mypy、pytest（JUnit + coverage）、空库升级和 v0.1.2 样本库升级；旧库记录 `legacyv01201` 在升级后仍保留原规格、摘要和导出内容。当前本机 34 条测试全过，coverage 75.64%，覆盖率见 CI / `coverage.xml`。
 
 ## 已知边界
 
@@ -71,6 +71,12 @@ CI 对每次 push 跑 ruff、mypy、pytest（JUnit + coverage）、空库升级�
 - AI 助手只生成待确认字段草稿；未配置 Key 时不调用第三方模型。
 
 ## 界面证据
+
+### v0.1.5 AI 复核台
+
+复核台在检查记录上发起：模型只读印刷规格、页数、通过/问题页、问题清单和工具返回，不读源 PDF 字节、Key 与设置。有问题项分支走 `record_context → issues → issue_context → audit_basis → finish` 五步；判断风险有下限，处置说明可编辑保存（乐观锁 409 回填）并导出 Markdown。6 张 1280/390 截图、逐项检查 JSON、导出 Markdown 与本地桩轨迹在 `assets/evidence/print-check-v0.1.5-review-ui.json`、`assets/shots/print-check-v0.1.5-review-*.png`，口径见 `docs/V0.1.5-VERIFICATION.md`。
+
+### v0.1.4 重试幂等
 
 ![桌面：响应丢失后同页重试命中已有报告](assets/shots/print-check-v0.1.4-desktop-1280-reused.png)
 

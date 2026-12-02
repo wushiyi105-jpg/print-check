@@ -1,5 +1,13 @@
 # 变更记录
 
+## 0.1.5 · 2026-12-02
+
+- 新增 AI 复核台：在检查记录上提供判断、解释、生成处置说明和工具反馈规划四项能力；模型只读印刷规格、页数、通过/问题页、问题清单和工具返回，不读源 PDF 字节、Key 和设置。
+- 四个受限工具 `record_context`、`issues`、`issue_context`、`audit_basis`，最多 5 步；有问题项风险下限 high，重复动作/工具失败/非法动作写入轨迹与停止原因。
+- 处置说明可编辑保存，`expected_revision` 乐观锁，旧页面 409 保留本次编辑并回填版本；支持导出 Markdown（判断、解释、引用、工具轨迹、正文）。
+- 新增四提示词 `prompts/print-check_{plan,judge,explain,generate}.md`、复核服务 `app/review.py`、模型端口四方法、`tests/test_review.py`（4 例）、本地桩 `scripts/local_openai_stub.py` 与证据脚本 `scripts/capture_review_v015.py`。
+- 版本升至 `0.1.5`；未移动 v0.1.4 及更早的 tag/Release。本机 34 tests、75.64% coverage、ruff、mypy 全过；UI 证据见 `docs/V0.1.5-VERIFICATION.md`。
+
 ## 0.1.4 · 2026-12-01
 
 - 修复「首次请求已落库、响应丢失后重试又生成一条记录」：工作台为每次新建检查生成稳定请求标识，提交时随表单发送；服务端用该标识派生记录 ID，同一标识的重试直接复用已有记录、页图和原始 PDF。

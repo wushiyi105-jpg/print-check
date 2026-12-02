@@ -1,13 +1,17 @@
 """SQLite 适配器。业务层不导入这里。"""
 from __future__ import annotations
 
+import json
 import os
+import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from sqlalchemy import JSON, DateTime, String, create_engine, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+
+from print_check.ports.store import RevisionConflict
 
 ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = Path(os.getenv("PRINT_CHECK_DB", str(ROOT / "data" / "print-check.db")))
@@ -56,6 +60,38 @@ class SqlStore:
             rows = db.scalars(select(Record).where(Record.kind == kind).order_by(Record.created_at.desc()).limit(limit)).all()
             return [{"id": r.id, "status": r.status, "summary": r.result.get("summary", ""),
                      "created_at": r.created_at.isoformat()} for r in rows]
+
+    def update_review(
+        self, record_id: str, expected_revision: int, fields: dict[str, Any], result: dict[str, Any],
+    ) -> int:
+        """在 SQLite IMMEDIATE 锁内比较 revision，再写整个快照；旧页面返回 409。"""
+        conn = sqlite3.connect(str(DB_PATH), timeout=8, isolation_level=None)
+        try:
+            conn.row_factory = sqlite3.Row
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT fields FROM records WHERE id = ?", (record_id,)).fetchone()
+            if row is None:
+                conn.rollback()
+                raise KeyError(record_id)
+            current_fields = json.loads(row["fields"])
+            current = int(current_fields.get("revision", 0))
+            if current != expected_revision:
+                conn.rollback()
+                raise RevisionConflict(current)
+            next_fields = dict(fields)
+            next_fields["revision"] = current + 1
+            conn.execute(
+                "UPDATE records SET status = ?, fields = ?, result = ? WHERE id = ?",
+                ("draft", json.dumps(next_fields, ensure_ascii=False),
+                 json.dumps(result, ensure_ascii=False), record_id),
+            )
+            conn.commit()
+            return current + 1
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
 
 
 store = SqlStore()
