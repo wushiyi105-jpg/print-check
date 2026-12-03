@@ -50,6 +50,7 @@
       <span class="eyebrow">复核前确认</span>
       <h2 class="side-title">发送范围</h2>
       <p class="side-copy">本次会发送：记录 ID、来源文件名、印刷规格、页数、通过/问题页、问题清单和工具返回。</p>
+      <p class="fine">本次请求目的地：<code>{{ ai.base_url or '未配置' }}</code> · 模型：<code>{{ ai.model or '未配置' }}</code>。只有勾选并提交后才会发出请求。</p>
       <p class="fine">不发送：源 PDF 字节、上传文件、模型 Key、设置和原始表单。模型供应商由你在模型设置里填写。</p>
       <form method="post" action="/app/records/{{ rec.id }}/review">
         <label class="checkline"><input type="checkbox" name="confirm_send" value="1" required> 我已核对发送范围，同意让模型读取这些业务字段</label>
@@ -149,3 +150,4 @@
   {% endif %}
 </main>
 {% endblock %}
+
