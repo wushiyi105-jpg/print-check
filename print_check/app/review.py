@@ -3,11 +3,12 @@
 模型只读应用层整理过的页框、方向、出血、字体嵌入和问题清单。尺寸/出血/旋转/
 页面框/字体嵌入是否达标由领域层计算；工具不接受任意路径、网络地址或未登记动作。
 """
+
 from __future__ import annotations
 
 import json
 from datetime import datetime, timezone
-from typing import Any, Literal
+from typing import Any, Callable, Literal
 
 from pydantic import BaseModel, Field, ValidationError
 
@@ -142,7 +143,8 @@ def _tool_issues(context: dict[str, Any]) -> dict[str, Any]:
         "count": len(context["issues"]),
         "pages": context["pages"],
         "summary": f"{len(context['issues'])} 条问题，分布在 {context['counts']['problem_pages']} 页"
-        if context["issues"] else "全部页面通过，没有问题项",
+        if context["issues"]
+        else "全部页面通过，没有问题项",
     }
 
 
@@ -188,8 +190,8 @@ def _tool_audit_basis(context: dict[str, Any]) -> dict[str, Any]:
         "limits": LIMITS,
         "summary": (
             f"还有 {counts['issue_count']} 条问题；未逐项修正并复核前，不建议送印。"
-            if counts["problems"] else
-            "各页页框、出血与字体嵌入均通过；仍建议抽查成品页图后再送印。"
+            if counts["problems"]
+            else "各页页框、出血与字体嵌入均通过；仍建议抽查成品页图后再送印。"
         ),
         "note": "页框、方向、出血与字体嵌入检查由领域层计算；模型只解释和起草建议。",
     }
@@ -214,7 +216,9 @@ def execute_tool(name: str, args: dict[str, Any], context: dict[str, Any]) -> di
 
 
 def _resolve_source(
-    context: dict[str, Any], history: list[dict[str, Any]], source: str,
+    context: dict[str, Any],
+    history: list[dict[str, Any]],
+    source: str,
 ) -> tuple[str, str] | None:
     source = source.strip()
     if source == "summary":
@@ -222,8 +226,12 @@ def _resolve_source(
     if source.startswith("metric:"):
         label = source.split(":", 1)[1]
         metric_map = {
-            "页数": "page_count", "通过页": "passed_pages", "问题页": "problem_pages",
-            "字体问题": "font_issue_pages", "页面框": "box_issue_pages", "问题条数": "issue_count",
+            "页数": "page_count",
+            "通过页": "passed_pages",
+            "问题页": "problem_pages",
+            "字体问题": "font_issue_pages",
+            "页面框": "box_issue_pages",
+            "问题条数": "issue_count",
         }
         key = metric_map.get(label)
         if key is None:
@@ -265,7 +273,9 @@ def _resolve_source(
 
 
 def _normalize_citations(
-    context: dict[str, Any], history: list[dict[str, Any]], raw: list[Citation],
+    context: dict[str, Any],
+    history: list[dict[str, Any]],
+    raw: list[Citation],
 ) -> tuple[list[dict[str, str]], list[str]]:
     citations: list[dict[str, str]] = []
     dropped: list[str] = []
@@ -288,7 +298,9 @@ SEVERITY_RANK = {"none": 0, "low": 1, "medium": 2, "high": 3}
 
 
 def _parse_judgment(
-    payload: dict[str, Any], context: dict[str, Any], history: list[dict[str, Any]],
+    payload: dict[str, Any],
+    context: dict[str, Any],
+    history: list[dict[str, Any]],
 ) -> dict[str, Any]:
     try:
         judgment = Judgment.model_validate(payload)
@@ -300,9 +312,7 @@ def _parse_judgment(
     severity: str = judgment.severity
     if SEVERITY_RANK[severity] < SEVERITY_RANK[floor]:
         severity = floor
-    uncertainties = [str(item)[:400] for item in judgment.uncertainties] + [
-        f"来源未定位：{item}" for item in dropped
-    ]
+    uncertainties = [str(item)[:400] for item in judgment.uncertainties] + [f"来源未定位：{item}" for item in dropped]
     if counts["problems"]:
         note = f"本次仍有 {counts['issue_count']} 条问题，未逐项复核"
         if not any("问题" in item for item in uncertainties):
@@ -319,7 +329,9 @@ def _parse_judgment(
 
 
 def _parse_explanation(
-    payload: dict[str, Any], context: dict[str, Any], history: list[dict[str, Any]],
+    payload: dict[str, Any],
+    context: dict[str, Any],
+    history: list[dict[str, Any]],
 ) -> dict[str, Any]:
     try:
         explanation = Explanation.model_validate(payload)
@@ -346,7 +358,9 @@ def _parse_explanation(
 
 
 def _parse_memo(
-    payload: dict[str, Any], context: dict[str, Any], history: list[dict[str, Any]],
+    payload: dict[str, Any],
+    context: dict[str, Any],
+    history: list[dict[str, Any]],
 ) -> dict[str, Any]:
     try:
         memo = Memo.model_validate(payload)
@@ -359,15 +373,12 @@ def _parse_memo(
     counts = context["counts"]
     pending_notice = ""
     if counts["problems"]:
-        pending_notice = (
-            f"待核实：本次仍有 {counts['issue_count']} 条问题；"
-            "未逐项修正并复核前，不要把文件送印。"
-        )
+        pending_notice = f"待核实：本次仍有 {counts['issue_count']} 条问题；未逐项修正并复核前，不要把文件送印。"
         if pending_notice not in body:
-            body = (body[:MAX_TEXT - len(pending_notice) - 2].rstrip() + "\n\n" + pending_notice).strip()
+            body = (body[: MAX_TEXT - len(pending_notice) - 2].rstrip() + "\n\n" + pending_notice).strip()
     boundary = f"核验边界：{LIMITS}"
     if boundary not in body:
-        body = (body[:MAX_TEXT - len(boundary) - 2].rstrip() + "\n\n" + boundary).strip()
+        body = (body[: MAX_TEXT - len(boundary) - 2].rstrip() + "\n\n" + boundary).strip()
     return {
         "title": memo.title,
         "body": body,
@@ -380,14 +391,21 @@ def _parse_memo(
 
 
 def run_review(
-    record: dict[str, Any], client: ModelClient, model_label: str = "",
+    record: dict[str, Any], client: ModelClient, model_label: str = "", tool_executor: Callable[..., Any] | None = None
 ) -> dict[str, Any]:
+    tool_call = tool_executor or execute_tool
+
     context = build_context(record)
-    first = execute_tool("record_context", {}, context)
-    history: list[dict[str, Any]] = [{
-        "step": 1, "tool": "record_context", "args": {},
-        "summary": first["quick_summary"], "result": first,
-    }]
+    first = tool_call("record_context", {}, context)
+    history: list[dict[str, Any]] = [
+        {
+            "step": 1,
+            "tool": "record_context",
+            "args": {},
+            "summary": first["quick_summary"],
+            "result": first,
+        }
+    ]
     stop_reason = "step_limit"
     for step_no in range(2, MAX_STEPS + 1):
         try:
@@ -400,10 +418,15 @@ def run_review(
             break
         if decision.action == "finish":
             stop_reason = "finished"
-            history.append({
-                "step": step_no, "tool": "finish", "args": {},
-                "summary": decision.reason or "模型判断资料已足够，结束规划", "result": {},
-            })
+            history.append(
+                {
+                    "step": step_no,
+                    "tool": "finish",
+                    "args": {},
+                    "summary": decision.reason or "模型判断资料已足够，结束规划",
+                    "result": {},
+                }
+            )
             break
         key = (decision.action, json.dumps(decision.args, ensure_ascii=False, sort_keys=True))
         if any(
@@ -412,25 +435,39 @@ def run_review(
             for item in history
         ):
             stop_reason = "duplicate_action"
-            history.append({
-                "step": step_no, "tool": decision.action, "args": decision.args,
-                "error": "重复调用同一工具和参数，已停止", "summary": "重复动作，已停止",
-            })
+            history.append(
+                {
+                    "step": step_no,
+                    "tool": decision.action,
+                    "args": decision.args,
+                    "error": "重复调用同一工具和参数，已停止",
+                    "summary": "重复动作，已停止",
+                }
+            )
             break
         try:
-            tool_result = execute_tool(decision.action, decision.args, context)
+            tool_result = tool_call(decision.action, decision.args, context)
         except ReviewError as exc:
             stop_reason = "tool_error"
-            history.append({
-                "step": step_no, "tool": decision.action, "args": decision.args,
-                "error": str(exc), "summary": f"工具失败：{exc}",
-            })
+            history.append(
+                {
+                    "step": step_no,
+                    "tool": decision.action,
+                    "args": decision.args,
+                    "error": str(exc),
+                    "summary": f"工具失败：{exc}",
+                }
+            )
             continue
-        history.append({
-            "step": step_no, "tool": decision.action, "args": decision.args,
-            "summary": str(tool_result.get("summary") or "工具返回结果"),
-            "result": tool_result,
-        })
+        history.append(
+            {
+                "step": step_no,
+                "tool": decision.action,
+                "args": decision.args,
+                "summary": str(tool_result.get("summary") or "工具返回结果"),
+                "result": tool_result,
+            }
+        )
         stop_reason = "max_steps"
     if stop_reason == "step_limit":
         stop_reason = "max_steps"
@@ -439,7 +476,10 @@ def run_review(
     explanation = _parse_explanation(client.explain_trace(context, history, judgment), context, history)
     memo = _parse_memo(client.generate_memo(context, history, judgment, explanation), context, history)
     severity_label = {
-        "none": "无风险", "low": "低风险", "medium": "中风险", "high": "高风险",
+        "none": "无风险",
+        "low": "低风险",
+        "medium": "中风险",
+        "high": "高风险",
     }.get(judgment["severity"], judgment["severity"])
     counts = context["counts"]
     return {
@@ -508,6 +548,15 @@ def review_markdown(review: dict[str, Any]) -> str:
 
 
 __all__ = [
-    "ALLOWED_TOOLS", "Citation", "Explanation", "Judgment", "Memo", "PlanDecision",
-    "ReviewError", "build_context", "execute_tool", "review_markdown", "run_review",
+    "ALLOWED_TOOLS",
+    "Citation",
+    "Explanation",
+    "Judgment",
+    "Memo",
+    "PlanDecision",
+    "ReviewError",
+    "build_context",
+    "execute_tool",
+    "review_markdown",
+    "run_review",
 ]

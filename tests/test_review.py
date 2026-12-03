@@ -7,6 +7,11 @@ from print_check.app.review import build_context, run_review
 from print_check.iface import web
 from print_check.iface.config import PRODUCT
 
+
+def _fp() -> str:
+    from print_check.iface import web
+    return web.review_task.config_fingerprint(web.settings_store.ai_config() or {})
+
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE_PDF = ROOT / "static" / "samples" / "print-sample.pdf"
 
@@ -199,7 +204,7 @@ def test_review_page_save_conflict_and_markdown(monkeypatch):
 
     response = client.post(
         f"/app/records/{record_id}/review",
-        data={"confirm_send": "1"},
+        data={"confirm_send": "1", "config_fingerprint": _fp()},
         follow_redirects=False,
     )
     assert response.status_code == 303
