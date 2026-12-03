@@ -200,3 +200,8 @@ def test_review_page_save_conflict_and_markdown(monkeypatch):
     assert exported.status_code == 200
     assert "旧页面这次编辑不能丢" in exported.text
     assert "metric:问题条数" in exported.text
+
+def test_same_planner_branches_on_real_tool_result():
+    bad = run_review(_issues_record(), FakeReviewModel(), model_label="fake-model")
+    clean = run_review(_clean_record(), FakeReviewModel(), model_label="fake-model")
+    assert bad["tool_trace"][1]["tool"] != clean["tool_trace"][1]["tool"]
