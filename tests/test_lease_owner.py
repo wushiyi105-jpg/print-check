@@ -6,10 +6,12 @@ import threading
 
 import pytest
 
-from print_check.adapters.db import Record, SessionLocal
+from print_check.adapters.db import Base, Record, SessionLocal, engine
 from print_check.app import review_task
 
 CONFIG = {"base_url": "https://api.example.com/v1", "model": "fake-model", "api_key": "sk-test"}
+
+Base.metadata.create_all(engine)
 
 
 def _checkpoint(_state, _version):
